@@ -13,14 +13,6 @@ npm run dev
 
 Open the localhost URL Vite prints. `npm test` runs the domain/data tests. `npm run build` produces `dist/`; `npm run preview` previews that production build. Do not open `index.html` through a `file://` URL.
 
-## Host on GitHub Pages
-
-1. Push this project to a GitHub repository on `main` or `master`.
-2. In **Settings → Pages → Build and deployment**, choose **GitHub Actions**.
-3. The included **Deploy DexLab to GitHub Pages** workflow tests, builds, and deploys the app. It also supports manual runs in the Actions tab.
-
-Vite uses relative asset URLs, so both repository Pages (`username.github.io/repository/`) and custom domains work. The application uses in-page navigation, so no SPA rewrite or 404 workaround is needed. `dist/` is also deployable to any static host. No GitHub repository or remote has been created by this project setup.
-
 ## Features
 
 - National Dex, Champions VGC Regulation M-C, and archived Regulation M-B pools.
