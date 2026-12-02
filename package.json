@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "data:refresh": "node scripts/build-data.mjs",
+    "regulation": "node scripts/new-regulation.mjs",
     "usage:refresh": "node scripts/refresh-usage.mjs"
   },
   "dependencies": {

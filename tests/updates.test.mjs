@@ -58,36 +58,45 @@ test("Overall ranks preserve exact forms and visibly qualify starting-form fallb
   assert.equal(overallUsageFor({ id: "indeedeef", baseSpecies: "Indeedee" }, ranks), null);
 });
 
-test("Overall API uses dated doubles ranks, handles retry, deduplicates requests, and isolates archives", async (t) => {
+test("Overall API uses ranks dated within each regulation, handles retry, deduplicates, and isolates archives", async (t) => {
   const original = globalThis.fetch;
   t.after(() => { globalThis.fetch = original; });
+  const format = (id) => data.formats.find((f) => f.id === id);
   globalThis.fetch = async () => new Response("", { status: 503 });
-  await assert.rejects(loadOverallUsage({ id: "regmc" }), /503/);
+  await assert.rejects(loadOverallUsage(format("regmd")), /503/);
   const calls = [];
+  const seasons = [
+    { season: "M4", formats: ["Doubles"], dates: ["05_08_2026"] },
+    { season: "M6", formats: ["Doubles"], dates: ["29_09_2026", "30_09_2026"] },
+    { season: "M7", formats: ["Singles"], dates: ["01_10_2026"] },
+  ];
   globalThis.fetch = async (url) => {
     calls.push(url);
-    if (url.endsWith("index.json")) return Response.json({ seasons: [
-      { season: "M4", formats: ["Doubles"], dates: ["05_08_2026"] },
-      { season: "M6", formats: ["Doubles"], dates: ["29_09_2026", "30_09_2026"] },
-      { season: "M7", formats: ["Singles"], dates: ["01_10_2026"] },
-    ] });
-    const archive = url.includes("/M4/");
-    return Response.json({ season: archive ? "M4" : "M6", date: archive ? "05_08_2026" : "30_09_2026", format: "Doubles", pokemon: {
-      Rillaboom: { position: archive ? 50 : 1, move: [["Fake Out", 99, 1]] },
+    if (url.endsWith("index.json")) return Response.json({ seasons });
+    const [, season, date] = url.match(/meta\/(M\d+)\/([\d_]+)\//);
+    return Response.json({ season, date, format: "Doubles", pokemon: {
+      Rillaboom: { position: season === "M4" ? 50 : season === "M9" ? 7 : 1 },
       "Indeedee-F": { position: 5 }, Unknown: { position: null }, Invalid: { position: 0 },
     } });
   };
-  const [current, national] = await Promise.all([loadOverallUsage({ id: "regmc" }), loadOverallUsage({ id: "national" })]);
-  assert.deepEqual(current, national);
-  assert.equal(calls.length, 2);
-  assert.equal(current.pokemon.rillaboom.rank, 1);
-  assert.equal(current.pokemon.indeedeef.rank, 5);
-  assert.equal(current.pokemon.unknown, undefined);
-  assert.equal(current.pokemon.invalid, undefined);
-  assert.match(current.label, /2026-09-30/);
-  const archived = await loadOverallUsage({ id: "regmb" });
-  assert.equal(archived.pokemon.rillaboom.rank, 50);
-  assert.match(archived.label, /Archived M-B.*2026-08-05/);
-  await loadOverallUsage({ id: "national" });
-  assert.equal(calls.length, 4);
+  // On launch day nothing is dated within M-D yet: say so rather than show M-C ranks.
+  await assert.rejects(loadOverallUsage(format("regmd")), /no overall doubles rankings dated within Regulation M-D/);
+  const [archivedMC, again] = await Promise.all([loadOverallUsage(format("regmc")), loadOverallUsage(format("regmc"))]);
+  assert.equal(archivedMC, again);
+  assert.equal(archivedMC.pokemon.rillaboom.rank, 1);
+  assert.equal(archivedMC.pokemon.indeedeef.rank, 5);
+  assert.equal(archivedMC.pokemon.unknown, undefined);
+  assert.equal(archivedMC.pokemon.invalid, undefined);
+  assert.match(archivedMC.label, /Archived M-C doubles · 2026-09-30/);
+  const archivedMB = await loadOverallUsage(format("regmb"));
+  assert.equal(archivedMB.pokemon.rillaboom.rank, 50);
+  assert.match(archivedMB.label, /Archived M-B.*2026-08-05/);
+  seasons.push({ season: "M9", formats: ["Doubles"], dates: ["03_12_2026"] });
+  const [national, current] = await Promise.all([loadOverallUsage(format("national")), loadOverallUsage(format("regmd"))]);
+  assert.equal(current.pokemon.rillaboom.rank, 7);
+  assert.match(current.label, /^M-D doubles · 2026-12-03/);
+  assert.match(national.label, /^Champions doubles · 2026-12-03/);
+  const before = calls.length;
+  await loadOverallUsage(format("regmc"));
+  assert.equal(calls.length, before, "cached for an hour");
 });

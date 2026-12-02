@@ -1,86 +1,116 @@
-# DexLab — Pokémon Advanced Search
+# DexLab: Pokémon Advanced Search
 
-A static React web app for exploring Pokémon, building Showdown teams, and checking defensive coverage. Ready for GitHub Pages; no backend, account, or API key required.
+**Search Pokémon by what they can do, build teams for Pokémon Champions VGC, and check your team's coverage.**
 
-## Run locally
+DexLab is a static web app with no backend, account, or API key. It runs from a bundled data snapshot generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so searching and team building are instant and need no network once the page has loaded.
 
-Use Node.js 22 or newer:
+**Current regulation: Champions VGC Regulation M-D** (2 December 2026 – 3 March 2027)
 
-```sh
-npm ci
-npm run dev
-```
-
-Open the localhost URL Vite prints. `npm test` runs the domain/data tests. `npm run build` produces `dist/`; `npm run preview` previews that production build. Do not open `index.html` through a `file://` URL.
-
-## Host on GitHub Pages
-
-1. Push this project to a GitHub repository on `main` or `master`.
-2. In **Settings → Pages → Build and deployment**, choose **GitHub Actions**.
-3. The included **Deploy DexLab to GitHub Pages** workflow tests, builds, and deploys the app. It also supports manual runs in the Actions tab.
-
-Vite uses relative asset URLs, so both repository Pages (`username.github.io/repository/`) and custom domains work. The application uses in-page navigation, so no SPA rewrite or 404 workaround is needed. `dist/` is also deployable to any static host. No GitHub repository or remote has been created by this project setup.
+---
 
 ## Features
 
-- National Dex, Champions VGC Regulation M-C, and archived Regulation M-B pools.
-- Search by name or Pokédex number; combine two required types, an ability, multiple learned moves, and multiple type conditions. Resists includes immunities; Strong against matches a Pokémon's own types against a single defending type (for example, Grass or Electric against Water). Defensive filters can account for one available ability, with cautions for ability-dependent results.
-- All seven stat columns and Name sort descending first, then ascending. Types and Abilities headings open filters.
-- Pokémon details, base stats, ability descriptions, all 18 defensive matchups, and on-demand competitive usage.
-- Multiple locally saved teams with six slots; nickname, item, ability, nature, gender, shiny, and Champions stat points at level 50 in every pool.
-- Species-specific move picker with four equipped slots, click-to-replace selection, automatic advance (wrapping after slot four), and Enter to add the top filtered result. The picker stays open and refocuses search; duplicate moves remain blocked. Includes type/category filters, name/power/accuracy sorting, and stackable Spread, Sound, Sharpness, Sheer Force, Speed Control, and Priority filters.
-- Speed Control includes turn-order moves and guaranteed Speed/paralysis effects on a successful hit, subject to target eligibility. Chance-based effects such as Thunderbolt's paralysis are excluded.
-- Showdown text import, clipboard export, and `.txt` download. Imports validate before replacing team members.
-- Team profile with calculated speed, an 18-type defensive matrix, and potential offensive threats.
-- Responsive layout, keyboard-searchable option lists, native modal focus handling, reduced-motion support, and source attribution.
-- Top-bar theme selector: Classic, Daylight (light mode), Violet, and Ocean. Theme preferences are saved locally in the browser, independently of teams.
+### Search
+- Combine filters freely: up to two required types, an ability, several learned moves, and several type matchups at once.
+- Matchup filters cover *weak to*, *resists* (including immunities), and *strong against* (STAB typing versus a defending type). They can account for a Pokémon's available abilities and warn when a result depends on one.
+- Sort by name, Pokédex number, or any of the seven stat columns.
+- Open any Pokémon for base stats, ability text, all 18 defensive matchups, overall usage rank, and live competitive usage.
 
-## Game data and updates
+### Team builder
+- Keep several teams in your browser, each with six slots: nickname, item, ability, nature, gender, shiny, four moves, and Champions stat points (66 total, up to 32 per stat, level 50).
+- A fast move picker: filter by type, category and tags (Spread, Sound, Sharpness, Sheer Force, Speed Control, Priority), sort by power or accuracy, and press Enter to add the top result.
+- Import from and export to Showdown text, copy to the clipboard, or download a `.txt` file. Imports are validated before anything is replaced.
+- Basic legality checks for the selected pool: species, items, abilities, moves, duplicates, and stat budgets.
 
-`public/data/dex.json` is a **committed snapshot**, generated from Pokémon Showdown commit `a5df8274e85b0889bf2a9b3422a08b39732374fc` on 26 September 2026. It includes format-specific stats, items, abilities, moves, learnsets, descriptions, and type charts. It does not rely on hundreds of live PokéAPI calls.
+### Team profile
+- Calculated Speed tiers, an 18-type defensive matrix, and likely threats. Threats are ranked by how many of your Pokémon they hit super-effectively with STAB, then by usage.
 
-- [Pokémon Showdown source](https://github.com/smogon/pokemon-showdown)
-- [Showdown format definitions](https://github.com/smogon/pokemon-showdown/blob/master/config/formats.ts)
-- [Official Regulation M-C announcement](https://champions-news.pokemon-home.com/en/page/816.html)
-- [Official eligible Pokémon list](https://champions-news.pokemon-home.com/en/page/816.html) (follow “Eligible Pokémon”)
+### Everything else
+- Four themes (Classic, Daylight, Violet, Ocean), a responsive layout, keyboard-friendly pickers, and reduced-motion support.
 
-M-C runs 9 September–2 December 2026; M-B is an archived pool. The format lists are derived from Showdown's Champions mods and validator rules, not from singles tier labels. Counts include cosmetic, alternate, and battle-only forms. A released species' declared abilities are retained even when upstream globally tags a battle-only ability as Future (e.g. Aura Guard). National Dex means an unrestricted research pool of official Pokémon and historical items, with Champions stat-point calculations and transfer learnsets, rather than a specific National Dex tournament format. Past-generation move combinations and event-source restrictions require full Showdown validation.
+## Pokémon pools
 
-Regenerate the pinned snapshot (requires Git and network access on first run):
+| Pool | What it is |
+| --- | --- |
+| **Champions VGC Regulation M-D** | The current ranked and VGC ruleset: doubles, bring 6 pick 4, level 50. |
+| Champions VGC Regulation M-C | Archived, 9 September – 2 December 2026. |
+| Champions VGC Regulation M-B | Archived, 17 June – 9 September 2026. |
+| National Dex | Every official Pokémon, historical item and transfer move, with Champions stat points. A research pool, not a tournament format. |
+
+Pools are generated from Showdown's own format and validator rules. Archived regulations are frozen at the Showdown version they were played on, so later balance patches don't change them.
+
+## Getting started
+
+Requires **Node.js 22+**.
 
 ```sh
-npm run data:refresh
+npm ci
+npm run dev       # start a local dev server
+npm test          # run the test suite
+npm run build     # production build in dist/
+npm run preview   # serve the production build locally
 ```
 
-To deliberately fetch the latest upstream source:
+Use the URL Vite prints. Opening `index.html` directly through `file://` will not work.
+
+## Deploying
+
+### GitHub Pages
+
+1. Push to `main` or `master`.
+2. Under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+
+The included workflow (`.github/workflows/pages.yml`) installs, tests, builds and deploys on every push, and can also be run manually from the Actions tab. Asset URLs are relative, so it works both as a project site (`username.github.io/repo/`) and on a custom domain.
+
+### Anywhere else
+
+`dist/` is plain static files. Host it on any static host, with no rewrites needed.
+
+## Keeping up with new regulations
+
+All regulation details live in [`regulations.json`](regulations.json). When a new regulation launches and Showdown supports it:
 
 ```sh
-npm run data:refresh -- --latest
-npm test
-npm run build
+npm run regulation -- M-E --start 2027-03-03 --end 2027-06-02 --seasons M9,M10,M11
+npm test && npm run build
 ```
 
-Review the resulting snapshot and update the script's `PIN` and format definitions before committing an update. The upstream `champions` mod tracks current rules; when a new regulation arrives, give it a new format ID and retain the appropriate historical mod. Normal installs and Pages builds use the included JSON and need no data refresh. An upstream source checkout lives in the ignored `.data-source/` directory. Showdown's MIT license is included under `public/licenses/`.
+That fetches the latest Showdown, archives the outgoing regulation, adds the new one, and rebuilds the data. No source code changes are needed. See [docs/updating-regulations.md](docs/updating-regulations.md) for details and other maintenance commands.
 
-## Live usage data
+## Data sources
 
-Champions reports are fetched on demand from [Pokémon Champions Battle Data](https://championsbattledata.com/api_guide), with attribution as required by [its API rules](https://championsbattledata.com/api-rules/). Results stay in memory for one hour. No permanent mirror or redistribution of the API feed is included. M-C uses the provider's current doubles report; it is labeled as the provider's latest sample because its endpoint does not supply an observation date. M-B uses the provider's archived M4 sample, additionally checked against M-B's calendar dates. A provider season label alone is not assumed to establish regulation eligibility. When a battle-only form (such as a Mega Evolution) has no separate report (HTTP 404), the app tries its single declared starting form and visibly explains that these percentages are not specific to the selected battle form. It never substitutes the base species for distinct regional or gendered forms, or substitutes data after a server/network error. If neither report exists, it displays a plain-language missing-report message.
+| Data | Source | How it's used |
+| --- | --- | --- |
+| Pokémon, moves, items, abilities, learnsets, formats | [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT) | Bundled snapshot in `public/data/dex.json`, rebuilt with `npm run data:refresh`. |
+| Champions usage and rankings | [Pokémon Champions Battle Data](https://championsbattledata.com/api_guide) | Fetched live in the browser, cached for an hour, never mirrored. Used under [its API rules](https://championsbattledata.com/api-rules/). |
+| Sprites | Pokémon Showdown | Loaded on demand, with a Pokédex-number fallback. |
 
-National Dex uses the current Champions doubles usage sample. Species outside that sample have no report; it is not a National Dex usage census. Overall usage ranks are loaded from the provider's dated doubles meta snapshots and displayed in the Pokémon stats overview. Archived M-B rankings use the newest snapshot within its calendar window. The provider's `position` is the overall usage rank; category percentages describe moves, items, and other set choices, not overall species usage. No overall percentages are invented. Requests are deduplicated and cached for one hour; failures have an explicit retry state.
+Usage reports always say which sample they come from. A regulation pool only shows data dated within that regulation, so right after a switch you'll see "no data yet" rather than the previous regulation's numbers. When a Mega or other battle form has no report of its own, DexLab shows the starting form's report and labels it clearly. Regional and other distinct forms never borrow another form's data.
 
-## Team behavior and limitations
+## Limitations
 
-- Teams are automatically saved in **this browser's localStorage**. They do not sync across devices. Export portable backups. Storage failures are surfaced in the UI.
-- Every pool uses **66 stat points total, 32 per stat**, fixed IVs, and level 50. Showdown encodes points on the `EVs:` line. Switching pools preserves investments. Existing National Dex EV teams migrate once to equivalent level-50 investment contributions under fixed IVs; their original v1 browser save is retained as a backup. National Dex stays unrestricted without VGC species/item clauses.
-- Basic checks cover the selected pool, required items, available abilities/moves, duplicates, and stat budgets. They are **not a tournament legality certificate**. Event requirements and mutually incompatible historical move sources are outside scope.
-- Battle-only forms remain selectable to inspect their stats and matchups. They may require an item or an in-battle transformation. Showdown interprets/normalizes battle forms on import; verify your exported team there.
-- The defensive profile assumes selected forms without Terastallization. It can account for enumerated passive type immunities/reductions and Air Balloon; it excludes weather, terrain, health-dependent effects, contact conditions, move-specific exceptions, and damage calculations.
-- Threats rank by the **number of team members hit by super-effective STAB**, then overall usage rank, and collapse variants of the same base species. Unranked entries follow ranked ones; remaining ties sort by name. Starting-form ranking fallbacks are labeled explicitly. If rankings cannot load, the app shows coverage/name order with an error and retry. This is a typing heuristic, not a damage calculation.
-- Speed tiers show calculated stats before item/ability/field/status multipliers; the UI states this explicitly.
-- Sprites load from Pokémon Showdown. Unavailable sprites display a Pokédex-number fallback. Google Fonts are optional; system fonts take over if blocked. Core data and editing are served by the host, while sprites/fonts/usage need network access.
+- **Teams are stored in your browser's localStorage.** They don't sync between devices, so export a backup.
+- **Legality checks are advisory.** They don't cover event-only or mutually exclusive move sources. Validate your final team on Showdown.
+- **The defensive profile is a typing model.** It accounts for type-changing abilities and Air Balloon, but not weather, terrain, Terastallization or damage calculations.
+- **Speed tiers** are raw calculated stats before items, abilities and field effects.
+- Sprites, fonts and usage data need a network connection. Search and team editing don't.
 
-## Structure
+## Project structure
 
-`src/engine.mjs` contains pure filtering, stat, validation, import/export, and threat logic; `src/api.mjs` handles usage reports. React screens are separated into explorer, builder, profile, details, and moves. `scripts/build-data.mjs` is the reproducible snapshot generator. `tests/` verifies the important domain behavior and dataset invariants. An optional feature-detected WebMCP search action shares the visible explorer state.
+```
+regulations.json        regulation registry (the only place regulations are defined)
+scripts/
+  build-data.mjs        builds public/data/dex.json from pinned Showdown commits
+  new-regulation.mjs    one-command switch to a new regulation
+  refresh-usage.mjs     refreshes the bundled National Dex usage snapshot
+src/
+  engine.mjs            filtering, stats, validation, import/export, threats (pure logic)
+  api.mjs               usage and ranking requests
+  main.jsx              app shell; Explorer, Builder, Profile, Details and Moves screens
+tests/                  domain, data, API and regulation-registry tests
+docs/                   maintainer guides
+```
 
-Pokémon and related names/artwork belong to Nintendo, Game Freak, Creatures, and The Pokémon Company. DexLab is an unofficial fan project, not endorsed by those companies.
+## Disclaimer
+
+Pokémon and all related names and artwork are trademarks of Nintendo, Game Freak, Creatures and The Pokémon Company. DexLab is an unofficial fan project and is not affiliated with or endorsed by them. Pokémon Showdown's license is included at `public/licenses/pokemon-showdown.txt`.

@@ -1,0 +1,39 @@
+{
+  "$comment": "Single source of truth for Champions regulations. See docs/updating-regulations.md. Pools are listed in the order they appear in the app's pool selector.",
+  "showdown": "fa76963dc18f29769c412915476caec2864aff5a",
+  "current": "regmd",
+  "national": {
+    "id": "national",
+    "name": "National Dex",
+    "mod": "gen9",
+    "description": "All official Pokémon, historical items, and transfer moves with Champions stat points. Level 50 · 66 points total, 32 per stat. An unrestricted research pool."
+  },
+  "regulations": [
+    {
+      "id": "regmd",
+      "label": "M-D",
+      "format": "gen9championsvgc2026regmd",
+      "start": "2026-12-02",
+      "end": "2027-03-03"
+    },
+    {
+      "id": "regmc",
+      "label": "M-C",
+      "format": "gen9championsvgc2026regmc",
+      "start": "2026-09-09",
+      "end": "2026-12-02",
+      "showdown": "a5df8274e85b0889bf2a9b3422a08b39732374fc",
+      "usageSeasons": ["M8", "M7", "M6"],
+      "announcement": "https://champions-news.pokemon-home.com/en/page/816.html"
+    },
+    {
+      "id": "regmb",
+      "label": "M-B",
+      "format": "gen9championsvgc2026regmb",
+      "start": "2026-06-17",
+      "end": "2026-09-09",
+      "showdown": "a5df8274e85b0889bf2a9b3422a08b39732374fc",
+      "usageSeasons": ["M5", "M4", "M3"]
+    }
+  ]
+}

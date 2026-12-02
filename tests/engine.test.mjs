@@ -33,7 +33,7 @@ test("Pools include official forms and apply Champions regulation restrictions",
   assert.equal(mon("ogerponwellspringtera"), undefined);
   assert.equal(mon("cramorantgulping"), undefined);
   assert.deepEqual(mon("lucariomegaz").abilities, ["Aura Guard"]);
-  for (const id of ['regmc','regmb']) {
+  for (const id of data.formats.filter((f) => f.status !== 'open').map((f) => f.id)) {
     const selected = data.pools[id];
     for (const p of selected.pokemon) {
       if (p.requiredItem) assert.ok(selected.items.some(i => i.name === p.requiredItem), `${p.name} requires an obtainable item`);
@@ -52,6 +52,20 @@ test("Pools include official forms and apply Champions regulation restrictions",
         `${s.name} move references must resolve`,
       );
     }
+});
+test("Regulation M-D adds its announced Pokémon, Megas, and unbanned items", () => {
+  const md = data.pools.regmd;
+  assert.equal(data.current, "regmd");
+  for (const id of ["heatran", "heatranmega", "latiosmega", "latiasmega", "dondozo", "tatsugiri", "tatsugiricurlymega"]) {
+    assert.ok(mon(id, md), `${id} should be in M-D`);
+    assert.equal(mon(id), undefined, `${id} should not be in archived M-C`);
+  }
+  for (const item of ["Choice Band", "Assault Vest", "Heatranite"]) {
+    assert.ok(md.items.some((i) => i.name === item), `${item} should be legal in M-D`);
+    assert.ok(!pool.items.some((i) => i.name === item), `${item} should stay unavailable in archived M-C`);
+  }
+  assert.ok(mon("rillaboom", md) && mon("baxcaliburmega", md), "M-C Pokémon remain legal");
+  assert.equal(mon("mewtwo", md), undefined);
 });
 test("Stacked type, ability, move, and weakness filters intersect", () => {
   const filtered = filterPokemon(pool, {

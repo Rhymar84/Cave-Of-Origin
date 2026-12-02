@@ -24,13 +24,14 @@ import { STORAGE, LEGACY_STORAGE, migrateSavedTeams } from "./storage.mjs";
 import "./styles.css";
 import "./themes.css";
 
-const newTeam = (format = "regmc", name = "Untitled team") => ({
+const newTeam = (format, name = "Untitled team") => ({
   id: crypto.randomUUID(),
   name,
   format,
   members: [],
 });
-function loadTeams() {
+function loadTeams(data) {
+  const known = new Set(data.formats.map((f) => f.id));
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE) || localStorage.getItem(LEGACY_STORAGE));
     if (
@@ -40,7 +41,7 @@ function loadTeams() {
         (t) =>
           typeof t.id === "string" &&
           typeof t.name === "string" &&
-          ["regmc", "regmb", "national"].includes(t.format) &&
+          typeof t.format === "string" &&
           Array.isArray(t.members) &&
           t.members.length <= 6 &&
           t.members.every(
@@ -56,15 +57,23 @@ function loadTeams() {
           ),
       )
     )
-      return migrateSavedTeams(parsed);
+    {
+      // A team whose pool was retired from the data moves to the current
+      // regulation instead of discarding every saved team.
+      const migrated = migrateSavedTeams(parsed);
+      return {
+        ...migrated,
+        teams: migrated.teams.map((t) => known.has(t.format) ? t : { ...t, format: data.current }),
+      };
+    }
   } catch {
     /* Missing or malformed storage: start a fresh session. */
   }
-  const team = newTeam();
+  const team = newTeam(data.current);
   return { version: 2, teams: [team], active: team.id };
 }
 function App({ data }) {
-  const [saved] = useState(loadTeams),
+  const [saved] = useState(() => loadTeams(data)),
     [teams, setTeams] = useState(saved.teams),
     [active, setActive] = useState(saved.active),
     [view, setView] = useState("explore");
@@ -82,7 +91,8 @@ function App({ data }) {
   const toastTimer = useRef();
   const team = teams.find((t) => t.id === active) || teams[0];
   const format =
-    data.formats.find((f) => f.id === team.format) || data.formats[1];
+    data.formats.find((f) => f.id === team.format) ||
+    data.formats.find((f) => f.id === data.current);
   const pool = data.pools[format.id],
     allPools = Object.values(data.pools),
     allPokemon = data.pools.national.pokemon;
@@ -265,9 +275,9 @@ function App({ data }) {
               ))}
             </select>
             <span className="format-caption">
-              {format.id === "regmc"
+              {format.status === "current"
                 ? "Current regulation"
-                : format.id === "regmb"
+                : format.status === "archived"
                   ? "Archived regulation"
                   : "All official Pokémon & historical items"}
             </span>
