@@ -15,7 +15,8 @@
     "ratings:fetch": "node scripts/ratings/fetch.mjs",
     "ratings:ingest": "node scripts/ratings/ingest.mjs",
     "ratings:rebuild": "node scripts/ratings/ingest.mjs",
-    "ratings:update": "node scripts/ratings/update.mjs"
+    "ratings:update": "node scripts/ratings/update.mjs",
+    "ratings:export": "node scripts/ratings/export.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

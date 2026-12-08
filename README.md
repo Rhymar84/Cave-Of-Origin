@@ -106,7 +106,7 @@ scripts/
   build-data.mjs        builds public/data/dex.json from pinned Showdown commits
   new-regulation.mjs    one-command switch to a new regulation
   refresh-usage.mjs     refreshes the bundled National Dex usage snapshot
-  ratings/              player ratings pipeline: update, rebuild, rating algorithms (docs/player-ratings.md)
+  ratings/              player ratings pipeline: update, rebuild, ratings, JSON export (docs/player-ratings.md)
 src/
   engine.mjs            filtering, stats, validation, import/export, threats (pure logic)
   api.mjs               usage and ranking requests

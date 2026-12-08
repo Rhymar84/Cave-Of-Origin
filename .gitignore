@@ -7,3 +7,7 @@ dist/
 # Player ratings: HTTP cache and build outputs (rebuilt from data/ratings/raw)
 .cache/
 data/ratings/build/
+# Ratings JSON export: generated on deploy by `npm run ratings:rebuild`
+public/data/ratings/
+public/data/ratings.staged/
+public/data/ratings.old/

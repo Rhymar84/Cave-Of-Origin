@@ -38,3 +38,15 @@ export const cleanName = (name) => decodeEntities(name).replace(/\s+/g, " ").tri
 export function slugify(text) {
   return normalizeName(text).replace(/\s+/g, "-");
 }
+
+/**
+ * Name for display. Some sources shout ("YUYA WAKASUGI") or whisper ("kazuki kobayashi");
+ * those become title case. Mixed-case names are kept exactly ("Wolfe Glick", "D'Andrea").
+ */
+export function displayName(name) {
+  const text = cleanName(name ?? "");
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  const cased = /[\p{Lu}\p{Ll}]/u.test(letters);
+  if (!cased || (letters !== letters.toUpperCase() && letters !== letters.toLowerCase())) return text;
+  return text.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu, (_, sep, ch) => sep + ch.toUpperCase());
+}

@@ -427,3 +427,60 @@ test("ratings are stored per match, per tournament and per player, and rebuilds 
   assert.equal(one("SELECT value FROM meta WHERE key = 'algorithm'").value, "glicko2");
   db.close();
 });
+
+test("the JSON export is complete, consistent and deterministic", async (t) => {
+  const { buildExport, checkExport } = await import("../scripts/ratings/export.mjs");
+  const { loadDataset } = await import("../scripts/ratings/lib/stats.mjs");
+  const { createReport } = await import("../scripts/ratings/lib/report.mjs");
+  const events = [
+    { id: "2024-test-regional", name: "Test Regional", tier: "regional", season: 2024, start: "2023-09-08", include: true },
+    { id: "2024-next-regional", name: "Next Regional", tier: "regional", season: 2024, start: "2023-09-29", include: true },
+  ];
+  const later = makeRaw(
+    [["Player 1", "GB", 2, "t1"], ["Player 2", "US", 1, "t2"], ["Player 3", "GB", 3, "t3"], ["Player 4", "US", 4, "t4"]],
+    [[1, "Player 1", "Player 2", "Player 2"], [1, "Player 3", "Player 4", "Player 3"], [2, "Player 2", "Player 3", "Player 2"], [2, "Player 1", "Player 4", "Player 1"]],
+  );
+  const raws = { "2024-test-regional": syntheticEvent(), "2024-next-regional": later };
+  const result = processEvents({ config, events, registry: { nextNumber: 1, players: [] }, overrides: {}, readRawFn: (id) => raws[id] });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ratings-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "r.db");
+  buildDatabase(file, { config, ...result });
+
+  const files = buildExport(loadDataset(file, config));
+  const report = createReport();
+  checkExport(files, report);
+  assert.deepEqual(report.errors, []);
+  assert.equal(JSON.stringify([...buildExport(loadDataset(file, config))]), JSON.stringify([...files]), "deterministic");
+
+  assert.equal(files.size, 4 + 2 + 40);
+  const manifest = files.get("manifest.json");
+  assert.deepEqual(manifest.asOf, { period: 3, weekStart: "2023-09-25" });
+  const zip = (columns, row) => Object.fromEntries(columns.map((c, i) => [c, row[i]]));
+  const index = files.get("players.json").rows.map((r) => zip(manifest.columns.players, r));
+  assert.ok(index.every((p) => p.rank == null), "nobody is established after two events");
+  // Player 1 won all 5 at the first event, then lost and won at the second.
+  const p1 = index.find((p) => p.name === "Player 1");
+  assert.deepEqual([p1.wins, p1.losses, p1.events], [6, 1, 2]);
+
+  const profile = files.get(`players/${p1.id}.json`);
+  assert.deepEqual(profile.summary.longestWinStreak, { length: 5, from: "2024-test-regional", to: "2024-test-regional", ongoing: false });
+  assert.deepEqual(profile.summary.bestFinish, { placing: 1, of: 40, tournamentId: "2024-test-regional" });
+  assert.equal(profile.summary.averageFinish, 1.5);
+  const latest = zip(manifest.columns.events, profile.events[0]);
+  assert.equal(latest.tournamentId, "2024-next-regional", "newest first");
+  assert.equal(latest.rounds.length, 2);
+  const round = zip(manifest.columns.rounds, latest.rounds[0]);
+  assert.equal(round.result, "L", "lost round 1 of the second event to Player 2");
+  assert.ok(round.opponentId in profile.people);
+  assert.equal(profile.pokemon.favourite, "Incineroar");
+
+  const event = files.get("tournaments/2024-test-regional.json");
+  assert.equal(event.standings.rows.length, 40);
+  assert.equal(event.pokemon.rows[0][0], "Incineroar");
+  assert.equal(Object.keys(event.topCutTeams).length, 4);
+  assert.ok(event.overperformer.performance > 0 && event.underperformer.performance < 0);
+  const records = files.get("records.json");
+  assert.equal(records.winStreaks[0].playerId, p1.id);
+  assert.ok(records.upsets.length > 0);
+});

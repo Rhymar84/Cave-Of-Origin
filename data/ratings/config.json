@@ -25,5 +25,10 @@
   },
   "leaderboard": {
     "maxRd": 100
+  },
+  "records": {
+    "risingStars": {
+      "minEventsInYear": 2
+    }
   }
 }

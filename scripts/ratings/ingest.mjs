@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// Build the processed ratings database from raw snapshots, assigning persistent player IDs.
-// Writes a validation report first; the database and players.json are replaced only when
-// validation has no errors (all-or-nothing).
+// Build the processed ratings database from raw snapshots, assigning persistent player IDs,
+// then the site's JSON export. Writes a validation report first; the database, players.json
+// and public/data/ratings/ are replaced only when validation and the export checks have no
+// errors (all-or-nothing).
 //
 //   npm run ratings:ingest              validate + build data/ratings/build/ratings.db
 //   npm run ratings:ingest -- --dry-run validate only, write nothing but the report
 import fs from "node:fs";
 import path from "node:path";
 import {
-  BUILD_DIR, DB_FILE, EVENTS_FILE, OVERRIDES_FILE, PLAYERS_FILE,
+  BUILD_DIR, DB_FILE, EVENTS_FILE, EXPORT_DIR, OVERRIDES_FILE, PLAYERS_FILE,
   isMain, loadConfig, readJson, writeFileAtomic, writeJson,
 } from "./lib/paths.mjs";
 import { readRaw } from "./fetch.mjs";
@@ -17,6 +18,7 @@ import { createResolver } from "./lib/identity.mjs";
 import { createDatabase } from "./lib/db.mjs";
 import { rk9TeamListUrl, showdownText } from "./lib/teams.mjs";
 import { createReport, renderReport } from "./lib/report.mjs";
+import { stageExport, swapDirectory } from "./export.mjs";
 import { identityKey, normalizeName } from "./lib/names.mjs";
 
 import { computeRatings, periodStart, ratingPeriod } from "./lib/rate.mjs";
@@ -358,12 +360,21 @@ export function ingest({ dryRun = false, log = console.log, events = readJson(EV
     return { ok: report.ok && dryRun, report };
   }
 
-  // All-or-nothing: build into a temp file, then swap the DB and registry in.
+  // All-or-nothing: build the DB into a temp file and the JSON export into a staging
+  // directory, check both, then swap everything in.
   const tmp = `${DB_FILE}.tmp`;
   fs.rmSync(tmp, { force: true });
   buildDatabase(tmp, { config, ...result });
+  const staged = stageExport({ dbFile: tmp, config, report, log });
+  if (!staged) {
+    fs.rmSync(tmp, { force: true });
+    writeFileAtomic(reportFile, renderReport(report));
+    log(`Export FAILED: ${report.errors.length} error(s). Nothing was committed. Report: ${path.relative(process.cwd(), reportFile)}`);
+    return { ok: false, report };
+  }
   beforeCommit();
   fs.renameSync(tmp, DB_FILE);
+  swapDirectory(staged, EXPORT_DIR);
   writeJson(PLAYERS_FILE, result.registry);
   writeFileAtomic(reportFile, renderReport(report));
   const matchCount = result.processed.reduce((s, p) => s + p.matches.length, 0);

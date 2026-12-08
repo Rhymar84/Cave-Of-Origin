@@ -21,6 +21,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # Player ratings: rebuild the database and JSON export from the committed snapshots
+      # (no network; fails the deploy if validation does).
+      - run: npm run ratings:rebuild
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
