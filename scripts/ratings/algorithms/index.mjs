@@ -5,7 +5,9 @@
 //   ratePeriod(state, games, params)    -> state after one rating period
 //                                          games: [{ opponent: state, score: 1 | 0.5 | 0 }],
 //                                          opponents at their start-of-period state
-//   idle(state, params)                 -> state after one period with no games
+//   rateDetailed(state, games, params)  -> { state, changes }: as ratePeriod, plus each game's
+//                                          share of the rating change (they sum to the total)
+//   idle(state, params)               -> state after one period with no games
 //   expectedScore(a, b)                 -> probability a beats b
 //
 // A state is { rating, rd, volatility } (algorithms without RD/volatility report 0).

@@ -13,7 +13,8 @@ import { listV1, listV2 } from "./sources/pokedata.mjs";
 
 const FEED_RANK = { "pokedata-v2": 2, "pokedata-v1": 1 };
 
-export async function discover({ refresh = false, log = console.log } = {}) {
+/** Merge newly listed events into events.json. With write: false, only returns the merged list. */
+export async function discover({ refresh = false, write = true, log = console.log } = {}) {
   const config = loadConfig();
   const registry = readJson(EVENTS_FILE, { events: [] });
   const byId = new Map(registry.events.map((e) => [e.id, e]));
@@ -70,7 +71,7 @@ export async function discover({ refresh = false, log = console.log } = {}) {
   }
 
   const events = [...byId.values()].sort((a, b) => a.start.localeCompare(b.start) || a.id.localeCompare(b.id));
-  writeJson(EVENTS_FILE, { events });
+  if (write) writeJson(EVENTS_FILE, { events });
   log(`events.json: ${events.length} events (${added} new, ${switched} switched to a newer feed)`);
   for (const line of skipped) log(`  ! ${line}`);
   return { events, added, switched, skipped };

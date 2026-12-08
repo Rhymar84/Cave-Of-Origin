@@ -178,3 +178,38 @@ test("the engine is deterministic and works with any algorithm module", () => {
   assert.equal(withElo.history.find((h) => h.playerId === "a" && h.period === 0).after.rating, 1016);
   assert.equal(withElo.players.get("a").current.rating, withElo.players.get("a").state.rating);
 });
+
+test("each game's share of the rating change adds up exactly to the period's change", () => {
+  const player = { rating: 1500, rd: 200, volatility: 0.06 };
+  const games = [
+    { opponent: { rating: 1400, rd: 30 }, score: 1 },
+    { opponent: { rating: 1550, rd: 100 }, score: 0 },
+    { opponent: { rating: 1700, rd: 300 }, score: 0 },
+    { opponent: { rating: 1500, rd: 80 }, score: 0.5 },
+  ];
+  for (const algorithm of [glicko2, elo]) {
+    const { state, changes } = algorithm.rateDetailed(player, games, algorithm.defaults);
+    assert.deepEqual(state, algorithm.ratePeriod(player, games, algorithm.defaults));
+    close(changes.reduce((a, b) => a + b, 0), state.rating - player.rating, 1e-9, `${algorithm.id} shares`);
+    assert.ok(changes[0] > 0 && changes[1] < 0 && changes[2] < 0, `${algorithm.id} signs`);
+  }
+  // The upset loss to a strong but uncertain opponent costs less than the even-ish loss.
+  const { changes } = glicko2.rateDetailed(player, games, glicko2.defaults);
+  assert.ok(Math.abs(changes[2]) < Math.abs(changes[1]));
+});
+
+test("the engine reports each game's expected score and rating change", () => {
+  const { algorithm, params } = algorithmFrom(config.rating);
+  const { history } = runRatings({ algorithm, params, tournaments: [
+    { id: "w0", period: 0, matches: [{ p1: "a", p2: "b", winner: "a", key: "m1" }] },
+    { id: "w1", period: 1, matches: [{ p1: "a", p2: "c", winner: "c", key: "m2" }, { p1: "b", p2: "c", winner: null, key: "m3" }] },
+  ] });
+  const a1 = history.find((h) => h.playerId === "a" && h.period === 1);
+  assert.equal(a1.results.length, 1);
+  assert.equal(a1.results[0].key, "m2");
+  assert.equal(a1.results[0].opponentId, "c");
+  close(a1.results[0].expected, algorithm.expectedScore(a1.before, algorithm.initial(params)), 1e-12, "expected");
+  close(a1.results[0].change, a1.after.rating - a1.before.rating, 1e-9, "single game carries the whole change");
+  const c1 = history.find((h) => h.playerId === "c");
+  close(c1.results.reduce((s, r) => s + r.change, 0), c1.after.rating - c1.before.rating, 1e-9, "c shares");
+});

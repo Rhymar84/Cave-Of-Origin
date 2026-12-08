@@ -15,11 +15,13 @@ export const idle = (state) => state;
 
 export const expectedScore = (a, b) => 1 / (1 + 10 ** ((b.rating - a.rating) / 400));
 
-export function ratePeriod(state, games, config = {}) {
+/** ratePeriod plus each game's share of the change (K * (score - expected)). */
+export function rateDetailed(state, games, config = {}) {
   const { k } = settings(config);
-  let change = 0;
-  for (const { opponent, score } of games) change += k * (score - expectedScore(state, opponent));
-  return { ...state, rating: state.rating + change };
+  const changes = games.map(({ opponent, score }) => k * (score - expectedScore(state, opponent)));
+  return { state: { ...state, rating: state.rating + changes.reduce((a, b) => a + b, 0) }, changes };
 }
 
-export default { id: "elo", name: "Elo", defaults, initial, idle, ratePeriod, expectedScore };
+export const ratePeriod = (state, games, config = {}) => rateDetailed(state, games, config).state;
+
+export default { id: "elo", name: "Elo", defaults, initial, idle, ratePeriod, rateDetailed, expectedScore };

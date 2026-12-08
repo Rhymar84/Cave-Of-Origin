@@ -75,9 +75,15 @@ function newVolatility(sigma, phi, v, delta, tau) {
  * games: [{ opponent: { rating, rd }, score }]  score 1 = win, 0.5 = tie, 0 = loss.
  * Opponent states must be their ratings at the START of the period.
  */
-export function ratePeriod(state, games, config = {}) {
+export const ratePeriod = (state, games, config = {}) => rateDetailed(state, games, config).state;
+
+/**
+ * ratePeriod plus each game's share of the rating change. The Glicko-2 update is a sum over
+ * games, phi'^2 * g(phi_j) * (s_j - E_j), so the shares add up exactly to the period's change.
+ */
+export function rateDetailed(state, games, config = {}) {
   const c = settings(config);
-  if (games.length === 0) return idle(state, c);
+  if (games.length === 0) return { state: idle(state, c), changes: [] };
 
   const mu = toMu(state.rating);
   const phi = toPhi(state.rd);
@@ -85,13 +91,14 @@ export function ratePeriod(state, games, config = {}) {
 
   let vInverse = 0;
   let sum = 0;
-  for (const { opponent, score } of games) {
+  const terms = games.map(({ opponent, score }) => {
     const muJ = toMu(opponent.rating);
     const gJ = g(toPhi(opponent.rd));
     const e = E(mu, muJ, toPhi(opponent.rd));
     vInverse += gJ * gJ * e * (1 - e);
     sum += gJ * (score - e);
-  }
+    return gJ * (score - e);
+  });
   const v = 1 / vInverse;
   const delta = v * sum;
 
@@ -101,9 +108,12 @@ export function ratePeriod(state, games, config = {}) {
   const muNew = mu + phiNew * phiNew * sum;
 
   return {
-    rating: muNew * SCALE + CENTRE,
-    rd: Math.min(phiNew * SCALE, c.maxRd),
-    volatility: sigmaNew,
+    state: {
+      rating: muNew * SCALE + CENTRE,
+      rd: Math.min(phiNew * SCALE, c.maxRd),
+      volatility: sigmaNew,
+    },
+    changes: terms.map((t) => phiNew * phiNew * t * SCALE),
   };
 }
 
@@ -123,5 +133,6 @@ export default {
   initial,
   idle,
   ratePeriod,
+  rateDetailed,
   expectedScore,
 };

@@ -19,13 +19,9 @@ import { rk9TeamListUrl, showdownText } from "./lib/teams.mjs";
 import { createReport, renderReport } from "./lib/report.mjs";
 import { identityKey, normalizeName } from "./lib/names.mjs";
 
-const DAY_MS = 86_400_000;
+import { computeRatings, periodStart, ratingPeriod } from "./lib/rate.mjs";
 
-export function ratingPeriod(startDate, config) {
-  const anchor = Date.parse(`${config.rating.periodAnchor}T00:00:00Z`);
-  const start = Date.parse(`${startDate}T00:00:00Z`);
-  return Math.floor((start - anchor) / (config.rating.periodDays * DAY_MS));
-}
+export { ratingPeriod };
 
 /** Process every included event in order. Pure apart from reading files; returns everything to commit. */
 export function processEvents({ config, events, registry, overrides, readRawFn = readRaw }) {
@@ -127,8 +123,18 @@ export function processEvents({ config, events, registry, overrides, readRawFn =
     report.warn("players", `${orphans.length} registered player ID(s) appear in no included event (kept, never reused)`,
       orphans.map((p) => `${p.id} ${p.name} [${p.country}]${p.origin ? ` (created by override ${p.origin})` : ""}`));
   }
-  checkGlobal(resolver.snapshot(), report);
-  return { report, processed, registry: resolver.snapshot() };
+  const snapshot = resolver.snapshot();
+  checkGlobal(snapshot, report);
+
+  // Rate everything that was processed. A failure here is a validation error like any other.
+  let ratings = null;
+  try {
+    const names = new Map(snapshot.players.map((p) => [p.id, p.name]));
+    ratings = computeRatings({ config, processed, report, nameOf: (id) => names.get(id) ?? id });
+  } catch (error) {
+    report.error("ratings", `rating run failed: ${error.message}`);
+  }
+  return { report, processed, registry: snapshot, ratings };
 }
 
 function checkEvent(event, raw, { matches, nonMatches, anomalies, structure, excluded }, report) {
@@ -243,14 +249,21 @@ function checkGlobal(registry, report) {
 }
 
 /** Write everything for the processed events into a fresh SQLite file. */
-export function buildDatabase(file, { config, processed, registry }) {
+export function buildDatabase(file, { config, processed, registry, ratings }) {
   const db = createDatabase(file);
-  const insertPlayer = db.prepare("INSERT INTO players (id, name, country) VALUES (?, ?, ?)");
+  const insertPlayer = db.prepare(`INSERT INTO players
+    (id, name, country, rating, rd, volatility, provisional, rated_matches, rated_tournaments, first_period, last_period, peak_rating, peak_tournament_id)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const insertHistory = db.prepare(`INSERT INTO rating_history
+    (player_id, tournament_id, rating_period, rating_before, rd_before, volatility_before, rating, rd, volatility, rating_change, matches)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+  const insertMeta = db.prepare("INSERT INTO meta (key, value) VALUES (?, ?)");
   const insertTournament = db.prepare(`INSERT INTO tournaments
     (id, name, start_date, end_date, season, tier, attendance, rounds, day1_rounds, swiss_rounds, top_cut_size, rating_period, source_feed, source_id, rk9_id)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
-  const insertMatch = db.prepare(`INSERT INTO matches (tournament_id, round, phase, table_no, player1_id, player2_id, winner_id)
-    VALUES (?, ?, ?, ?, ?, ?, ?)`);
+  const insertMatch = db.prepare(`INSERT INTO matches
+    (tournament_id, round, phase, table_no, player1_id, player2_id, winner_id, p1_rating, p1_rd, p2_rating, p2_rd, p1_expected, p1_change, p2_change)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const insertResult = db.prepare(`INSERT INTO tournament_results
     (tournament_id, player_id, placing, wins, losses, ties, source_wins, source_losses, source_ties, dropped_after, day2, top_cut, top_cut_seed)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
@@ -260,7 +273,22 @@ export function buildDatabase(file, { config, processed, registry }) {
 
   db.exec("BEGIN");
   const used = new Set(processed.flatMap((p) => p.ids));
-  for (const p of registry.players) if (used.has(p.id)) insertPlayer.run(p.id, p.name, p.country || null);
+  const maxRd = config.leaderboard?.maxRd ?? Infinity;
+  // Tournaments go in first: players reference their peak tournament.
+  const playerRows = [];
+  for (const p of registry.players) {
+    if (!used.has(p.id)) continue;
+    const r = ratings.players.get(p.id);
+    playerRows.push([
+      p.id, p.name, p.country || null,
+      r?.current.rating ?? null, r?.current.rd ?? null, r?.current.volatility ?? null,
+      r && r.current.rd <= maxRd ? 0 : 1,
+      r?.ratedMatches ?? 0, r?.ratedTournaments ?? 0, r?.firstPeriod ?? null, r?.lastPeriod ?? null,
+      r?.peak.rating ?? null, r?.peak.tournamentId ?? null,
+    ]);
+  }
+  db.exec("PRAGMA defer_foreign_keys = ON");
+  for (const row of playerRows) insertPlayer.run(...row);
 
   for (const { event, raw, matches, structure, ids, excluded } of processed) {
     insertTournament.run(
@@ -269,13 +297,15 @@ export function buildDatabase(file, { config, processed, registry }) {
       ratingPeriod(event.start, config), raw.source.feed, raw.source.sourceId, raw.source.rk9 ?? null,
     );
     const record = raw.players.map(() => ({ W: 0, L: 0, T: 0 }));
-    for (const m of matches) {
+    matches.forEach((m, index) => {
       const [p1, p2] = [ids[m.a], ids[m.b]];
+      const r = ratings.matches.get(`${event.id}#${index}`);
       insertMatch.run(event.id, m.round, m.round > structure.swissRounds ? "top_cut" : "swiss", m.table ?? null, p1, p2,
-        m.winner === null ? null : ids[m.winner]);
+        m.winner === null ? null : ids[m.winner],
+        r.p1.rating, r.p1.rd, r.p2.rating, r.p2.rd, r.expected, r.p1.change, r.p2.change);
       if (m.winner === null) { record[m.a].T++; record[m.b].T++; }
       else { record[m.winner].W++; record[m.winner === m.a ? m.b : m.a].L++; }
-    }
+    });
     const seeded = raw.players.some((p) => p.topCutSeed != null);
     raw.players.forEach((p, i) => {
       if (excluded.has(i)) return;
@@ -293,19 +323,31 @@ export function buildDatabase(file, { config, processed, registry }) {
       }
     });
   }
-  db.prepare("INSERT INTO meta (key, value) VALUES ('built_at', ?)").run(new Date().toISOString());
+  for (const h of ratings.history) {
+    insertHistory.run(h.playerId, h.tournamentId, h.period, h.before.rating, h.before.rd, h.before.volatility,
+      h.after.rating, h.after.rd, h.after.volatility, h.change, h.matches);
+  }
+  // No build timestamp: the same inputs give the same database, byte for byte.
+  insertMeta.run("algorithm", ratings.algorithm.id);
+  insertMeta.run("algorithm_params", JSON.stringify(ratings.algorithm.params));
+  insertMeta.run("latest_period", String(ratings.finalPeriod));
+  insertMeta.run("latest_period_start", periodStart(ratings.finalPeriod, config));
+  insertMeta.run("leaderboard_max_rd", String(config.leaderboard?.maxRd ?? ""));
   db.exec("COMMIT");
   db.exec("VACUUM");
   db.close();
 }
 
-export function ingest({ dryRun = false, log = console.log } = {}) {
+/**
+ * Validate and rebuild everything. Callers (ratings:update) can pass staged events and raw
+ * snapshots, plus a commit hook that writes them only after validation passes.
+ */
+export function ingest({ dryRun = false, log = console.log, events = readJson(EVENTS_FILE).events, readRawFn = readRaw, beforeCommit = () => {} } = {}) {
   const config = loadConfig();
-  const { events } = readJson(EVENTS_FILE);
   const registry = readJson(PLAYERS_FILE, { nextNumber: 1, players: [] });
   const overrides = readJson(OVERRIDES_FILE, { aliases: [], assign: [], merges: [] });
 
-  const result = processEvents({ config, events, registry, overrides });
+  const result = processEvents({ config, events, registry, overrides, readRawFn });
   const { report } = result;
   fs.mkdirSync(BUILD_DIR, { recursive: true });
   const reportFile = path.join(BUILD_DIR, "validation.md");
@@ -320,6 +362,7 @@ export function ingest({ dryRun = false, log = console.log } = {}) {
   const tmp = `${DB_FILE}.tmp`;
   fs.rmSync(tmp, { force: true });
   buildDatabase(tmp, { config, ...result });
+  beforeCommit();
   fs.renameSync(tmp, DB_FILE);
   writeJson(PLAYERS_FILE, result.registry);
   writeFileAtomic(reportFile, renderReport(report));

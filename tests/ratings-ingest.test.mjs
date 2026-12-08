@@ -371,3 +371,59 @@ test("a new country joins a known player only through a distinctive shared train
     makeRaw([["Jo Park", "KR", 1, "parkjo99"], ["Jo Park", "US", 2, "parkjo99"]], []));
   assert.notEqual(both.ids[0], both.ids[1]);
 });
+
+test("ratings are stored per match, per tournament and per player, and rebuilds are byte-identical", (t) => {
+  const events = [
+    { id: "2024-test-regional", name: "Test Regional", tier: "regional", season: 2024, start: "2023-09-08", include: true },
+    { id: "2024-next-regional", name: "Next Regional", tier: "regional", season: 2024, start: "2023-09-29", include: true },
+  ];
+  const later = makeRaw(
+    [["Player 1", "GB", 2, "t1"], ["Player 2", "US", 1, "t2"], ["Player 3", "GB", 3, "t3"], ["Player 4", "US", 4, "t4"]],
+    [[1, "Player 1", "Player 2", "Player 2"], [1, "Player 3", "Player 4", "Player 3"], [2, "Player 2", "Player 3", "Player 2"], [2, "Player 1", "Player 4", "Player 1"]],
+  );
+  const raws = { "2024-test-regional": syntheticEvent(), "2024-next-regional": later };
+  const result = processEvents({ config, events, registry: { nextNumber: 1, players: [] }, overrides: {}, readRawFn: (id) => raws[id] });
+  assert.equal(result.report.errors.length, 0, JSON.stringify(result.report.errors));
+  assert.ok(result.report.summaries.some((s) => s.heading === "Ratings"));
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ratings-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const [fileA, fileB] = [path.join(dir, "a.db"), path.join(dir, "b.db")];
+  buildDatabase(fileA, { config, ...result });
+  buildDatabase(fileB, { config, ...result });
+  assert.ok(fs.readFileSync(fileA).equals(fs.readFileSync(fileB)), "same inputs, same bytes");
+
+  const db = new DatabaseSync(fileA, { readOnly: true });
+  const all = (sql) => db.prepare(sql).all().map((r) => ({ ...r }));
+  const one = (sql) => ({ ...db.prepare(sql).get() });
+
+  // Every match carries both pre-week ratings, and the match changes add up to the tournament change.
+  assert.equal(one("SELECT count(*) n FROM matches WHERE p1_rating IS NULL OR p1_change IS NULL").n, 0);
+  const sums = all(`SELECT h.player_id, h.tournament_id, h.rating_change,
+      (SELECT sum(CASE WHEN m.player1_id = h.player_id THEN m.p1_change ELSE m.p2_change END) FROM matches m
+       WHERE m.tournament_id = h.tournament_id AND h.player_id IN (m.player1_id, m.player2_id)) AS shares
+    FROM rating_history h`);
+  assert.equal(sums.length, 44);
+  for (const s of sums) assert.ok(Math.abs(s.shares - s.rating_change) < 1e-6, JSON.stringify(s));
+
+  // Week 0 starts everyone at the initial rating; week 3 starts where week 0 ended, with RD grown.
+  const p1 = all("SELECT h.* FROM rating_history h JOIN players p ON p.id = h.player_id WHERE p.name = 'Player 1' ORDER BY rating_period");
+  assert.equal(p1[0].rating_before, config.rating.glicko2.initialRating);
+  assert.equal(p1[1].rating_before, p1[0].rating);
+  assert.ok(p1[1].rd_before > p1[0].rd);
+  assert.equal(p1[1].rating_period, 3);
+
+  // Current ratings are as of the latest week: absentees' RD keeps growing until then.
+  const absent = one("SELECT p.*, h.rd AS last_rd FROM players p JOIN rating_history h ON h.player_id = p.id WHERE p.name = 'Player 40'");
+  assert.ok(absent.rd > absent.last_rd);
+  assert.equal(absent.last_period, 0);
+  assert.equal(absent.provisional, 1, "one event leaves RD far above the leaderboard threshold");
+  const winner = one("SELECT * FROM players WHERE name = 'Player 2'");
+  assert.equal(winner.rated_tournaments, 2);
+  assert.equal(winner.rated_matches, 7);
+  assert.equal(winner.rating, one(`SELECT rating FROM rating_history WHERE player_id = '${winner.id}' AND rating_period = 3`).rating);
+  assert.equal(winner.peak_rating, one(`SELECT max(rating) r FROM rating_history WHERE player_id = '${winner.id}'`).r);
+  assert.equal(one("SELECT value FROM meta WHERE key = 'latest_period'").value, "3");
+  assert.equal(one("SELECT value FROM meta WHERE key = 'algorithm'").value, "glicko2");
+  db.close();
+});

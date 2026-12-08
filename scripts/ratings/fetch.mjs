@@ -26,6 +26,18 @@ export function writeRaw(eventId, raw) {
   writeFileAtomic(rawFile(eventId), gz);
 }
 
+/**
+ * Download one event and normalize it. Returns null when the snapshot on disk already has
+ * the same content (fetchedAt aside), so unchanged events are never rewritten.
+ */
+export async function fetchRaw(event, { refresh = false } = {}) {
+  const normalized = await fetchEvent(event.source, { refresh });
+  const previous = readRaw(event.id);
+  const raw = { ...normalized, eventId: event.id, name: event.name, start: event.start, end: event.end };
+  const stable = (r) => JSON.stringify({ ...r, source: { ...r.source, fetchedAt: 0 } });
+  return previous && stable(previous) === stable(raw) ? null : raw;
+}
+
 export async function fetchEvents({ only = null, force = false, refresh = false, log = console.log } = {}) {
   const { events } = readJson(EVENTS_FILE);
   const targets = events.filter((e) => e.include && (!only || e.id === only));
@@ -35,18 +47,9 @@ export async function fetchEvents({ only = null, force = false, refresh = false,
   for (const event of targets) {
     if (!force && !only && fs.existsSync(rawFile(event.id))) continue;
     try {
-      const normalized = await fetchEvent(event.source, { refresh });
-      const previous = readRaw(event.id);
-      const raw = {
-        ...normalized,
-        eventId: event.id,
-        name: event.name,
-        start: event.start,
-        end: event.end,
-      };
-      // Keep fetchedAt stable when nothing else changed, so snapshots stay byte-identical.
-      if (previous && JSON.stringify({ ...previous, source: { ...previous.source, fetchedAt: 0 } }) ===
-          JSON.stringify({ ...raw, source: { ...raw.source, fetchedAt: 0 } })) {
+      // Unchanged content keeps the old snapshot (and its fetchedAt), so files stay byte-identical.
+      const raw = await fetchRaw(event, { refresh });
+      if (!raw) {
         log(`= ${event.id} unchanged`);
         continue;
       }

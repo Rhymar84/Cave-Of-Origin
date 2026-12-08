@@ -5,7 +5,10 @@ export function createReport() {
   const errors = [];
   const warnings = [];
   const events = [];
+  const summaries = [];
   return {
+    summary: (heading, content) => summaries.push({ heading, ...content }),
+    summaries,
     error: (scope, message, details) => errors.push({ scope, message, details }),
     warn: (scope, message, details) => warnings.push({ scope, message, details }),
     event: (summary) => events.push(summary),
@@ -44,6 +47,16 @@ export function renderReport(report, { title = "Ratings data validation", genera
   };
   section("Errors", report.errors);
   section("Warnings", report.warnings);
+
+  for (const s of report.summaries ?? []) {
+    out.push(`## ${s.heading}`, "");
+    for (const line of s.lines ?? []) out.push(`- ${line}`);
+    if (s.top?.length) {
+      out.push("", "| # | Player | Rating | RD | Events |", "| ---: | --- | ---: | ---: | ---: |");
+      s.top.forEach((p, i) => out.push(`| ${i + 1} | ${p.name} (${p.id}) | ${p.rating.toFixed(1)} | ${p.rd.toFixed(1)} | ${p.tournaments} |`));
+    }
+    out.push("");
+  }
 
   out.push(`## Events (${report.events.length})`, "");
   out.push(

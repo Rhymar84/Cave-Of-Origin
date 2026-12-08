@@ -1,7 +1,7 @@
 // SQLite schema for processed ratings data (built from raw snapshots; safe to delete).
 import { DatabaseSync } from "node:sqlite";
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export const SCHEMA = `
 CREATE TABLE meta (
@@ -9,13 +9,23 @@ CREATE TABLE meta (
   value TEXT
 );
 
+-- meta keys: schema_version, algorithm, algorithm_params (JSON), latest_period,
+-- latest_period_start (ratings are "as of" this week), leaderboard_max_rd
+
 CREATE TABLE players (
-  id          TEXT PRIMARY KEY,           -- persistent, from data/ratings/players.json
-  name        TEXT NOT NULL,              -- as on their most recent event
-  country     TEXT,
-  rating      REAL,                       -- latest Glicko-2 rating (filled by the rating step)
-  rd          REAL,                       -- current rating deviation (inflated to the latest period)
-  volatility  REAL
+  id                  TEXT PRIMARY KEY,   -- persistent, from data/ratings/players.json
+  name                TEXT NOT NULL,      -- as on their most recent event
+  country             TEXT,
+  rating              REAL,               -- current rating; NULL if they never played a rated match
+  rd                  REAL,               -- current RD, grown through inactive weeks up to latest_period
+  volatility          REAL,
+  provisional         INTEGER NOT NULL,   -- 1: RD above the leaderboard threshold (or unrated)
+  rated_matches       INTEGER NOT NULL,
+  rated_tournaments   INTEGER NOT NULL,
+  first_period        INTEGER,
+  last_period         INTEGER,            -- last week with a rated match
+  peak_rating         REAL,               -- highest rating after any tournament
+  peak_tournament_id  TEXT REFERENCES tournaments(id)
 );
 
 CREATE TABLE tournaments (
@@ -46,10 +56,21 @@ CREATE TABLE matches (
   player1_id     TEXT NOT NULL REFERENCES players(id),
   player2_id     TEXT NOT NULL REFERENCES players(id),
   winner_id      TEXT REFERENCES players(id),   -- NULL = tie
+  -- Ratings at the start of the week (frozen for the whole week), player 1's expected
+  -- score from them, and each player's rating change from this match. Glicko-2's update
+  -- is a sum over games, so a player's match changes add up to their tournament change.
+  p1_rating      REAL NOT NULL,
+  p1_rd          REAL NOT NULL,
+  p2_rating      REAL NOT NULL,
+  p2_rd          REAL NOT NULL,
+  p1_expected    REAL NOT NULL,
+  p1_change      REAL NOT NULL,
+  p2_change      REAL NOT NULL,
   UNIQUE (tournament_id, round, player1_id, player2_id)
 );
 
--- One row per player per rated tournament (filled by the rating step).
+-- One row per player per tournament in which they played a rated match.
+-- rating_before is the rating at the start of the week; rd_before includes inactive weeks.
 CREATE TABLE rating_history (
   player_id          TEXT NOT NULL REFERENCES players(id),
   tournament_id      TEXT NOT NULL REFERENCES tournaments(id),
@@ -61,6 +82,7 @@ CREATE TABLE rating_history (
   rd                 REAL NOT NULL,
   volatility         REAL NOT NULL,
   rating_change      REAL NOT NULL,
+  matches            INTEGER NOT NULL,
   PRIMARY KEY (player_id, tournament_id)
 );
 
@@ -109,6 +131,8 @@ CREATE INDEX matches_p2 ON matches(player2_id);
 CREATE INDEX matches_tournament ON matches(tournament_id, round);
 CREATE INDEX results_player ON tournament_results(player_id);
 CREATE INDEX history_tournament ON rating_history(tournament_id);
+CREATE INDEX history_player ON rating_history(player_id, rating_period);
+CREATE INDEX players_rating ON players(provisional, rating DESC);
 CREATE INDEX team_pokemon_species ON team_pokemon(species);
 `;
 

@@ -13,7 +13,9 @@
     "usage:refresh": "node scripts/refresh-usage.mjs",
     "ratings:discover": "node scripts/ratings/discover.mjs",
     "ratings:fetch": "node scripts/ratings/fetch.mjs",
-    "ratings:ingest": "node scripts/ratings/ingest.mjs"
+    "ratings:ingest": "node scripts/ratings/ingest.mjs",
+    "ratings:rebuild": "node scripts/ratings/ingest.mjs",
+    "ratings:update": "node scripts/ratings/update.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

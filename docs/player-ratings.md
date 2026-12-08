@@ -1,19 +1,26 @@
 # Player ratings: data pipeline
 
-Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1) and the rating algorithm (Milestone 2). Storing ratings, statistics and the site pages build on these.
+Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1), the rating algorithm (Milestone 2) and the precomputed ratings database (Milestone 3). Statistics and the site pages build on these.
 
 ## Commands
 
 ```sh
+npm run ratings:update     # everything below in one step: discover, download new events, validate, rate, build
+npm run ratings:update -- --event 2027-las-vegas-regional   # …and re-download this event
+npm run ratings:update -- --dry-run          # do it all, commit nothing
+npm run ratings:rebuild    # rebuild the database from the committed snapshots (no network)
+
 npm run ratings:discover   # find eligible events on pokedata.ovh, merge into data/ratings/events.json
 npm run ratings:fetch      # download events with no snapshot yet (cached; ~1 request/second)
-npm run ratings:ingest     # validate, then build data/ratings/build/ratings.db
+npm run ratings:ingest     # validate, rate, then build data/ratings/build/ratings.db (same as rebuild)
 npm run ratings:ingest -- --dry-run          # validate only
 npm run ratings:fetch -- --event 2027-las-vegas-regional   # re-fetch one event
 npm run ratings:fetch -- --force --refresh   # re-download everything
 ```
 
-`ratings:ingest` always rebuilds the database from scratch from the raw snapshots. It writes `data/ratings/build/validation.md` first. **If validation finds any error, nothing is replaced**: not the database, not `players.json`. Warnings are listed but don't block.
+`ratings:ingest` / `ratings:rebuild` always build the database from scratch from the raw snapshots; nothing is carried over from a previous build. They write `data/ratings/build/validation.md` first. **If validation finds any error, nothing is replaced**: not the database, not `players.json`. Warnings are listed but don't block.
+
+`ratings:update` stages everything in memory: the event list, and new or re-downloaded snapshots. It writes them, with the database and `players.json`, only if every download succeeds and validation passes. Otherwise nothing changes. It's idempotent: with no new results, a second run rebuilds a byte-identical database (there's no build timestamp in it).
 
 ## Where things live
 
@@ -24,7 +31,7 @@ npm run ratings:fetch -- --force --refresh   # re-download everything
 | `data/ratings/raw/<event>.json.gz` | yes | Raw data: one normalized snapshot per event (players, round results, team sheets). No IDs or ratings. |
 | `data/ratings/players.json` | yes | Persistent player IDs (`p000001`…). Never renumbered or reused. |
 | `data/ratings/overrides.json` | yes | Manual identity decisions (see below). |
-| `data/ratings/build/` | no | `ratings.db` (SQLite) and `validation.md`. Delete it at any time. |
+| `data/ratings/build/` | no | `ratings.db` (SQLite, ~190 MB) and `validation.md`. Delete it at any time; `ratings:rebuild` recreates it. |
 | `.cache/ratings/` | no | Verbatim HTTP responses, so re-runs don't re-download. |
 
 ## Sources
@@ -79,13 +86,23 @@ For names shared by several people, `players.json` also stores which event entri
 
 | Table | Holds |
 | --- | --- |
-| `players` | id, name, country, latest rating, RD, volatility (ratings filled by the rating step) |
+| `players` | id, name, country; current rating, RD and volatility; provisional flag (RD above the leaderboard threshold); rated matches and tournaments; first/last week played; peak rating and where it was reached |
 | `tournaments` | id, name, dates, season, tier, attendance, rounds, day 1 / swiss / top cut structure, rating period, source |
-| `matches` | every played best-of-3: tournament, round, phase (swiss / top cut), table, player1, player2, winner (NULL = tie) |
-| `rating_history` | per player per tournament: rating, RD, volatility before and after, rating change (rating step) |
+| `matches` | every played best-of-3: tournament, round, phase (swiss / top cut), table, player1, player2, winner (NULL = tie); both players' ratings and RDs at the start of the week, player 1's expected score, and each player's rating change from the match |
+| `rating_history` | per player per tournament they played a match in: rating, RD and volatility before and after, rating change, matches |
 | `tournament_results` | placing, W–L–T from played matches, published record, drop round, day 2, top cut, seed |
 | `tournament_teams` | Showdown text, RK9 team list link, PokéPaste URL (NULL: the site opens the text in PokéPaste on demand) |
 | `team_pokemon` | one row per team slot: species, item, ability, nature, Tera type, moves |
+| `meta` | schema version, algorithm and its parameters, the week ratings are current to, leaderboard threshold |
+
+**Precomputed ratings** (`scripts/ratings/lib/rate.mjs`):
+
+- *Before* values are the start-of-week ratings every match that week was scored against, so opponent ratings "at the time" and all performance figures use pre-week ratings.
+- *Per-match rating change*: the Glicko-2 update is a sum with one term per game, so each match's term is its exact share. A player's match changes add up to their tournament change, and the build checks that they do. (If a player ever has two tournaments in one week, they're chained in event order; none does in the current data.)
+- *Current* ratings are as of the latest week with an event (`meta.latest_period_start`), not today. That keeps builds repeatable. Inactive players' RD has grown up to that week, so it moves on whenever new events come in.
+- *Peak* is the highest rating after any tournament, whatever the RD.
+
+The build checks every match has ratings, every value is a finite number, RDs stay within bounds, and each tournament starts where the player's previous one ended. Any failure blocks the commit. The report ends with a **Ratings** summary: player counts, how often the higher-rated player won, and the top 10 of the leaderboard.
 
 Event structure (day 1 rounds, swiss rounds, top cut) is detected from the round data: entrants drop sharply at each cut, and the top cut is the run of pure single-elimination rounds at the end. Where detection is wrong, pin it with `"structure": { "day1Rounds": 9, "swissRounds": 14 }` on the event in `events.json`.
 
@@ -113,14 +130,12 @@ Ratings use **Glicko-2** ([Glickman's paper](http://www.glicko.net/glicko/glicko
 
 **Leaderboard eligibility.** `"leaderboard": { "maxRd": 100 }` in the config sets who is ranked. The leaderboard ranks players by rating and lists only those whose RD is at most `maxRd`. Everyone else is *provisional*: they have a rating on their profile and appear behind a toggle. A newcomer usually gets under 100 after about three events. An established player who stops competing passes 100 after about 14 months and comes back once they play again. Tests on the 2024–2027 data showed this keeps one-event players (often Worlds-only invitees) out of the top 20. Changing the Glicko-2 settings did not do that, and none of the alternatives predicted results better.
 
-**Swapping the algorithm.** Algorithms are modules with one interface: `initial`, `ratePeriod`, `idle` and `expectedScore` (see `scripts/ratings/algorithms/index.mjs`). An Elo module is included as a second implementation. To try another algorithm, add a module, register it in `index.mjs`, set `"algorithm"` in the config, and rebuild. The period rules stay the same for every algorithm.
+**Swapping the algorithm.** Algorithms are modules with one interface: `initial`, `ratePeriod`, `rateDetailed` (adds per-game shares), `idle` and `expectedScore` (see `scripts/ratings/algorithms/index.mjs`). An Elo module is included as a second implementation. To try another algorithm, add a module, register it in `index.mjs`, set `"algorithm"` in the config, and rebuild. The period rules stay the same for every algorithm.
 
 ## Adding a new event
 
 ```sh
-npm run ratings:discover
-npm run ratings:fetch
-npm run ratings:ingest
+npm run ratings:update
 ```
 
-Read `data/ratings/build/validation.md`, settle any errors in `overrides.json` or `events.json`, re-run `ratings:ingest`, then commit `data/ratings/`.
+Read `data/ratings/build/validation.md`. If it failed, settle the errors in `overrides.json` or `events.json` (or set `include: false` on an event that can't be downloaded yet) and run it again. Then commit `data/ratings/`.
