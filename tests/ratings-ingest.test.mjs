@@ -7,7 +7,7 @@ import { DatabaseSync } from "node:sqlite";
 import { identityKey, normalizeName, splitNameCountry } from "../scripts/ratings/lib/names.mjs";
 import { classifyTier, eventSlug, parseDateRange, seasonOf } from "../scripts/ratings/lib/events.mjs";
 import { detectStructure, findPhantomEntrants, pairResults } from "../scripts/ratings/lib/structure.mjs";
-import { createResolver, sameTrainer } from "../scripts/ratings/lib/identity.mjs";
+import { createResolver, isDistinctiveTrainer, sameTrainer } from "../scripts/ratings/lib/identity.mjs";
 import { normalizeV1, normalizeV2 } from "../scripts/ratings/sources/pokedata.mjs";
 import { showdownSpecies, showdownText } from "../scripts/ratings/lib/teams.mjs";
 import { buildDatabase, processEvents, ratingPeriod } from "../scripts/ratings/ingest.mjs";
@@ -327,4 +327,47 @@ test("committed registry, overrides and snapshots stay consistent", () => {
     assert.ok(config.tiers.includes(e.tier), e.id);
   }
   for (const a of overrides.assign) assert.ok(a.name, `override ${a.event} #${a.placing} names its player`);
+});
+
+test("a record with no country joins the one same-name player, in either order", () => {
+  const resolver = createResolver({ nextNumber: 1, players: [] });
+  const seen = resolver.resolveEvent({ id: "e1", start: "2024-01-01" }, makeRaw([["James Evans", "US", 1], ["Ann", "", 2]], []));
+  const blank = resolver.resolveEvent({ id: "e2", start: "2024-02-01" }, makeRaw([["James Evans", "", 1]], []));
+  assert.equal(blank.ids[0], seen.ids[0]);
+  assert.ok(blank.issues.some((i) => i.kind === "name-only-match"));
+  // Ann was first seen without a country; her later record with one joins it.
+  const later = resolver.resolveEvent({ id: "e3", start: "2024-03-01" }, makeRaw([["Ann", "GB", 1]], []));
+  assert.equal(later.ids[0], seen.ids[1]);
+  const laterStill = resolver.resolveEvent({ id: "e3b", start: "2024-03-15" }, makeRaw([["Ann", "GB", 1]], []));
+  assert.equal(laterStill.ids[0], seen.ids[1]);
+  // Two people of that name with countries: no guess, a separate no-country record.
+  resolver.resolveEvent({ id: "e4", start: "2024-04-01" }, makeRaw([["Sam Lee", "US", 1], ["Sam Lee", "CA", 2]], []));
+  const unsure = resolver.resolveEvent({ id: "e5", start: "2024-05-01" }, makeRaw([["Sam Lee", "", 1]], []));
+  assert.ok(!["p000003", "p000004"].includes(unsure.ids[0]));
+});
+
+test("a new country joins a known player only through a distinctive shared trainer name", () => {
+  assert.ok(isDistinctiveTrainer("mintypoke", "Matthew Minter"));
+  assert.ok(isDistinctiveTrainer("ふゆばれ", "Ko Tsukide"));
+  assert.ok(!isDistinctiveTrainer("Matthew", "Matthew Minter"));
+  assert.ok(!isDistinctiveTrainer("Ko", "Ko Tsukide"));
+  assert.ok(!isDistinctiveTrainer(null, "Ko Tsukide"));
+
+  const resolver = createResolver({ nextNumber: 1, players: [] });
+  const first = resolver.resolveEvent({ id: "e1", start: "2024-01-01" },
+    makeRaw([["Ko Tsukide", "JP", 1, "ふゆばれ"], ["Alex Smith", "US", 2, "Alex"]], []));
+  const moved = resolver.resolveEvent({ id: "e2", start: "2025-01-01" },
+    makeRaw([["Ko Tsukide", "GB", 1, "ふゆばれ"], ["Alex Smith", "CA", 2, "Alex"]], []));
+  assert.equal(moved.ids[0], first.ids[0]);
+  assert.ok(moved.issues.some((i) => i.kind === "cross-country-match" && i.player === first.ids[0]));
+  assert.equal(resolver.get(first.ids[0]).country, "GB");
+  // ...and stays joined at the next event under the new country.
+  const again = resolver.resolveEvent({ id: "e2b", start: "2025-01-15" }, makeRaw([["Ko Tsukide", "GB", 1, "ふゆばれ"]], []));
+  assert.equal(again.ids[0], first.ids[0]);
+  // A first name as trainer name proves nothing: a separate player.
+  assert.notEqual(moved.ids[1], first.ids[1]);
+  // Both countries at one event: two people, never merged.
+  const both = resolver.resolveEvent({ id: "e3", start: "2025-02-01" },
+    makeRaw([["Jo Park", "KR", 1, "parkjo99"], ["Jo Park", "US", 2, "parkjo99"]], []));
+  assert.notEqual(both.ids[0], both.ids[1]);
 });

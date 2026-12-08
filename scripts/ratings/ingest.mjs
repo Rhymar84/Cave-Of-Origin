@@ -103,6 +103,18 @@ export function processEvents({ config, events, registry, overrides, readRawFn =
     });
   }
 
+  // Entrants whose identity rests on the name alone (no country on one side). Checked against
+  // each player's final record, so the first run and every re-run report the same entries.
+  for (const { event, raw, ids } of processed) {
+    const nameOnly = raw.players.map((p, i) => i).filter((i) => {
+      const person = ids[i] && resolver.get(ids[i]);
+      return !!person && !raw.players[i].country && person.keys.some((k) => !k.endsWith("|"));
+    });
+    if (nameOnly.length) {
+      report.warn(event.id, `${nameOnly.length} player(s) matched by name alone (one of their records has no country)`,
+        nameOnly.map((i) => `${raw.players[i].name} [${raw.players[i].country || "–"}] (#${raw.players[i].placing}) → ${ids[i]}`));
+    }
+  }
   for (const entry of resolver.unusedAssignments()) report.error("overrides", `assign entry ${entry} matched no entrant`);
   const unreviewed = (overrides.assign ?? []).filter((a) => a.reviewed === false);
   if (unreviewed.length) {
@@ -210,6 +222,13 @@ function checkEvent(event, raw, { matches, nonMatches, anomalies, structure, exc
 }
 
 function checkGlobal(registry, report) {
+  // One player under several countries: joined by a shared trainer name (or an alias).
+  const moved = registry.players.filter((p) => new Set(p.keys.map((k) => k.split("|")[1]).filter(Boolean)).size > 1);
+  if (moved.length) {
+    report.warn("players", `${moved.length} player(s) linked across countries by a shared trainer name or alias (check; split with an "assign" override if wrong)`,
+      moved.map((p) => `${p.id} ${p.name}: ${[...new Set(p.keys.map((k) => k.split("|")[1]).filter(Boolean))].join(" → ")} (trainers: ${p.trainers.join(", ") || "none"})`));
+  }
+
   // Same name under different countries: possibly one person who moved or a data error.
   const byName = new Map();
   for (const p of registry.players) {

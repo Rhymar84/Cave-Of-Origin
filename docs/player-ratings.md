@@ -1,6 +1,6 @@
 # Player ratings: data pipeline
 
-Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1). The rating step, statistics and site pages build on it.
+Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1) and the rating algorithm (Milestone 2). Storing ratings, statistics and the site pages build on these.
 
 ## Commands
 
@@ -19,7 +19,7 @@ npm run ratings:fetch -- --force --refresh   # re-download everything
 
 | Path | Committed | What |
 | --- | --- | --- |
-| `data/ratings/config.json` | yes | Scope (first season, tiers) and rating settings (start 1000 / RD 350 / volatility 0.06, τ, weekly periods). |
+| `data/ratings/config.json` | yes | Scope (first season, tiers), rating settings and leaderboard eligibility (see [Rating algorithm](#rating-algorithm)). |
 | `data/ratings/events.json` | yes | Event registry. Discovery adds events and never undoes hand edits: `include`, `notes`, `structure`, `sourceLocked`. |
 | `data/ratings/raw/<event>.json.gz` | yes | Raw data: one normalized snapshot per event (players, round results, team sheets). No IDs or ratings. |
 | `data/ratings/players.json` | yes | Persistent player IDs (`p000001`…). Never renumbered or reused. |
@@ -49,7 +49,7 @@ One source defect is repaired automatically. If a player's round list is shifted
 
 ## Player identity
 
-Sources give no player ID, only `Name [CC]` plus an in-game trainer name. A player is keyed by **normalized name + country**: case, accents, punctuation and spacing are ignored. The same name in another country is another person; the report lists these so true moves can be merged with an alias.
+Sources give no player ID, only `Name [CC]` plus an in-game trainer name. A player is keyed by **normalized name + country**: case, accents, punctuation and spacing are ignored. The same name in another country is another person, unless both records share a **distinctive trainer name**. A distinctive trainer name has at least 4 characters once case and symbols are removed, and isn't just the player's first name. In that case the new country joins the existing player, so players who move stay one person (for example Ko Tsukide, JP → UK, as "ふゆばれ"). It never happens when both records appear at the same event. The report lists every player linked this way, and every remaining same-name pair, so you can check them. Split a wrong link with an `assign` override, or merge a missed one with an alias. A record with **no country** joins the one player of that name, if there is exactly one, and the report lists each such match.
 
 When two people share a name, trainer names tell them apart. If that isn't enough, ingest **fails with an "ambiguous player" error and never guesses**. Settle it in `overrides.json`:
 
@@ -88,6 +88,32 @@ For names shared by several people, `players.json` also stores which event entri
 | `team_pokemon` | one row per team slot: species, item, ability, nature, Tera type, moves |
 
 Event structure (day 1 rounds, swiss rounds, top cut) is detected from the round data: entrants drop sharply at each cut, and the top cut is the run of pure single-elimination rounds at the end. Where detection is wrong, pin it with `"structure": { "day1Rounds": 9, "swissRounds": 14 }` on the event in `events.json`.
+
+## Rating algorithm
+
+Ratings use **Glicko-2** ([Glickman's paper](http://www.glicko.net/glicko/glicko2.pdf)), in `scripts/ratings/algorithms/glicko2.mjs`. A test reproduces the paper's worked example exactly. Settings are in `data/ratings/config.json`:
+
+```jsonc
+"rating": {
+  "algorithm": "glicko2",          // which module in scripts/ratings/algorithms/ to use
+  "periodDays": 7,                 // one rating period per calendar week…
+  "periodAnchor": "2023-09-04",    // …counted from this Monday
+  "glicko2": { "initialRating": 1000, "initialRd": 350, "initialVolatility": 0.06, "tau": 0.5, "maxRd": 350 },
+  "elo":     { "initialRating": 1000, "k": 32 }
+}
+```
+
+**Rating periods** (`scripts/ratings/lib/periods.mjs`):
+
+- A tournament belongs to the week it **started** in.
+- Every match that week is scored against both players' ratings **at the start of the week**. Nobody's rating moves between matches, or between tournaments in the same week.
+- Each player is updated **once**, after the week, from all of their games in it.
+- Players who don't compete still go through every week. For Glicko-2, their RD grows by their volatility each week, capped at `maxRd`. Current ratings are brought up to the latest week the same way.
+- A new player starts at the initial values in their first week, with no inactive weeks before it.
+
+**Leaderboard eligibility.** `"leaderboard": { "maxRd": 100 }` in the config sets who is ranked. The leaderboard ranks players by rating and lists only those whose RD is at most `maxRd`. Everyone else is *provisional*: they have a rating on their profile and appear behind a toggle. A newcomer usually gets under 100 after about three events. An established player who stops competing passes 100 after about 14 months and comes back once they play again. Tests on the 2024–2027 data showed this keeps one-event players (often Worlds-only invitees) out of the top 20. Changing the Glicko-2 settings did not do that, and none of the alternatives predicted results better.
+
+**Swapping the algorithm.** Algorithms are modules with one interface: `initial`, `ratePeriod`, `idle` and `expectedScore` (see `scripts/ratings/algorithms/index.mjs`). An Elo module is included as a second implementation. To try another algorithm, add a module, register it in `index.mjs`, set `"algorithm"` in the config, and rebuild. The period rules stay the same for every algorithm.
 
 ## Adding a new event
 

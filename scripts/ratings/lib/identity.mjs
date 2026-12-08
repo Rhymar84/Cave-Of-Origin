@@ -12,6 +12,9 @@
 //                 as that earlier entry". Optional "reason" and "reviewed": false (reported).
 //   "merges":   [{ "from": "p000999", "into": "p000123" }]
 //                 two IDs turned out to be one person; "from" is retired, never reused
+//
+// A known name under a new country joins the existing player when both share a distinctive
+// trainer name; ingest lists every such player in the report.
 import { identityKey, normalizeName } from "./names.mjs";
 
 export const formatId = (n) => `p${String(n).padStart(6, "0")}`;
@@ -40,10 +43,15 @@ export function createResolver(registry, overrides = {}) {
   };
 
   const byKey = new Map();
+  const byName = new Map(); // normalized name (any country) -> ids
   const index = (id, key) => {
     const list = byKey.get(key) ?? [];
     if (!list.includes(id)) list.push(id);
     byKey.set(key, list);
+    const name = key.split("|")[0];
+    const named = byName.get(name) ?? [];
+    if (!named.includes(id)) named.push(id);
+    byName.set(name, named);
   };
   for (const p of players.values()) for (const key of p.keys) index(p.id, key);
   for (const a of overrides.aliases ?? []) index(a.player, identityKey(a.name, a.country));
@@ -63,12 +71,15 @@ export function createResolver(registry, overrides = {}) {
   function remember(id, name, country, key, trainer, eventStart) {
     const p = players.get(id);
     if (!p) return;
+    // A new key (another country, or none) must be indexed, or the next event creates a duplicate.
     if (!p.keys.includes(key)) p.keys.push(key);
+    index(id, key);
     if (trainer && !p.trainers.includes(trainer)) p.trainers.push(trainer);
-    // Display name/country follow the most recent appearance.
+    // Display name/country follow the most recent appearance; a missing country never
+    // replaces a known one.
     if (!p.lastSeen || eventStart >= p.lastSeen) {
       p.name = name;
-      p.country = country;
+      if (country) p.country = country;
       p.lastSeen = eventStart;
     }
   }
@@ -126,6 +137,38 @@ export function createResolver(registry, overrides = {}) {
 
       const taken = new Set(members.map((i) => ids[i]).filter(Boolean));
       let candidates = [...new Set((byKey.get(key) ?? []).map(canonical))].filter((id) => !taken.has(id));
+
+      // A missing country shouldn't split a person: with no country, take the one person of
+      // that name; with a country, take the one person of that name seen only without one.
+      if (candidates.length === 0 && pending.length === 1) {
+        const [name, country] = key.split("|");
+        const pool = [...new Set((byName.get(name) ?? []).map(canonical))].filter((id) => !taken.has(id));
+        const fits = country ? pool.filter((id) => players.get(id)?.keys.every((k) => k.endsWith("|"))) : pool;
+        if (fits.length === 1 && (country || pool.length === 1)) {
+          candidates = fits;
+          const p = raw.players[pending[0]];
+          issues.push({ kind: "name-only-match", event: event.id, placing: p.placing, name: p.name, country: p.country, player: fits[0] });
+        }
+      }
+
+      // A new country for a known name: the same person if they also share a distinctive
+      // trainer name (players move, e.g. JP -> UK). Anyone who might be at this event under
+      // their own key is left alone.
+      if (candidates.length === 0 && pending.length === 1) {
+        const [name, country] = key.split("|");
+        const p = raw.players[pending[0]];
+        const eventKeys = new Set(keys);
+        if (country && isDistinctiveTrainer(p.trainer, p.name)) {
+          const hits = [...new Set((byName.get(name) ?? []).map(canonical))]
+            .filter((id) => !taken.has(id))
+            .filter((id) => !players.get(id)?.keys.some((k) => eventKeys.has(k)))
+            .filter((id) => players.get(id)?.trainers.some((t) => foldTrainer(t) === foldTrainer(p.trainer)));
+          if (hits.length === 1) {
+            candidates = hits;
+            issues.push({ kind: "cross-country-match", event: event.id, placing: p.placing, name: p.name, country: p.country, trainer: p.trainer, player: hits[0] });
+          }
+        }
+      }
 
       if (candidates.length === 0) {
         // Never seen: one new player per entrant (homonyms in the same event are different people).
@@ -209,10 +252,21 @@ export function createResolver(registry, overrides = {}) {
   return { resolveEvent, snapshot, canonical, unusedAssignments, get: (id) => players.get(id) };
 }
 
+const foldTrainer = (t) => String(t ?? "").normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+/**
+ * A trainer name specific enough to link one person across countries: at least 4 characters
+ * once folded and not just the player's first name ("Alex" says nothing; "mintypoke" does).
+ */
+export function isDistinctiveTrainer(trainer, name) {
+  const t = foldTrainer(trainer);
+  const first = foldTrainer(String(name ?? "").trim().split(/\s+/)[0]);
+  return t.length >= 4 && t !== first;
+}
+
 /** Trainer names match ignoring case/symbols, or when one mostly contains the other ("izMatti" / "TTV-izMatti"). */
 export function sameTrainer(a, b) {
-  const fold = (t) => String(t).normalize("NFKD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-  const x = fold(a), y = fold(b);
+  const x = foldTrainer(a), y = foldTrainer(b);
   if (!x || !y) return false;
   if (x === y) return true;
   const [short, long] = x.length <= y.length ? [x, y] : [y, x];
