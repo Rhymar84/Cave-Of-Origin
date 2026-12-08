@@ -1,0 +1,14 @@
+{
+  "firstSeason": 2024,
+  "division": "Masters",
+  "tiers": ["regional", "special", "international", "worlds"],
+  "rating": {
+    "algorithm": "glicko2",
+    "initialRating": 1000,
+    "initialRd": 350,
+    "initialVolatility": 0.06,
+    "tau": 0.5,
+    "periodDays": 7,
+    "periodAnchor": "2023-09-04"
+  }
+}

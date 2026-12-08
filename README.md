@@ -84,6 +84,7 @@ That fetches the latest Showdown, archives the outgoing regulation, adds the new
 | Pokémon, moves, items, abilities, learnsets, formats | [Pokémon Showdown](https://github.com/smogon/pokemon-showdown) (MIT) | Bundled snapshot in `public/data/dex.json`, rebuilt with `npm run data:refresh`. |
 | Champions usage and rankings | [Pokémon Champions Battle Data](https://championsbattledata.com/api_guide) | Fetched live in the browser, cached for an hour, never mirrored. Used under [its API rules](https://championsbattledata.com/api-rules/). |
 | Sprites | Pokémon Showdown | Loaded on demand, with a Pokédex-number fallback. |
+| Tournament results and team sheets (player ratings) | [pokedata.ovh](https://www.pokedata.ovh), mirroring [RK9](https://rk9.gg) | Snapshotted per event in `data/ratings/raw/`. See [docs/player-ratings.md](docs/player-ratings.md). |
 
 Usage reports always say which sample they come from. A regulation pool only shows data dated within that regulation, so right after a switch you'll see "no data yet" rather than the previous regulation's numbers. When a Mega or other battle form has no report of its own, Cave of Origin shows the starting form's report and labels it clearly. Regional and other distinct forms never borrow another form's data.
 
@@ -105,6 +106,7 @@ scripts/
   build-data.mjs        builds public/data/dex.json from pinned Showdown commits
   new-regulation.mjs    one-command switch to a new regulation
   refresh-usage.mjs     refreshes the bundled National Dex usage snapshot
+  ratings/              player ratings pipeline: discover, fetch, ingest (docs/player-ratings.md)
 src/
   engine.mjs            filtering, stats, validation, import/export, threats (pure logic)
   api.mjs               usage and ranking requests

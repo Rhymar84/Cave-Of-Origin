@@ -1,0 +1,1922 @@
+{
+  "events": [
+    {
+      "id": "2024-pittsburgh-regional",
+      "name": "Pittsburgh Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-09-08",
+      "end": "2023-09-10",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000084",
+        "rk9": "PI2qO2IQ3eq5RHED1oJj"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-barcelona-special",
+      "name": "Barcelona Pokémon VGC Special Event 2024",
+      "tier": "special",
+      "season": 2024,
+      "start": "2023-09-16",
+      "end": "2023-09-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000086",
+        "rk9": "BA2rzPwEuFcM5xMNQ6FN"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-curitiba-regional",
+      "name": "Curitiba Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-09-23",
+      "end": "2023-09-24",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000087",
+        "rk9": "CU21wU4pmWTibJy4JKcb"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-peoria-regional",
+      "name": "Peoria Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-10-06",
+      "end": "2023-10-08",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000039",
+        "rk9": "PE24BluCAn4R6HsYsxJb"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-sacramento-regional",
+      "name": "Sacramento Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-10-13",
+      "end": "2023-10-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000040",
+        "rk9": "SA2tyam255Ebvfd0Seud"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-lille-regional",
+      "name": "Lille Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-10-21",
+      "end": "2023-10-22",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000041",
+        "rk9": "LI2GiqU95KLIbS3JeJZG"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-toronto-regional",
+      "name": "Toronto Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-10-27",
+      "end": "2023-10-29",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000045",
+        "rk9": "TO2FZ82J81OMbBNuiv28"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-latin-america-international",
+      "name": "Latin America Pokémon VGC International Championship 2024",
+      "tier": "international",
+      "season": 2024,
+      "start": "2023-11-17",
+      "end": "2023-11-19",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000042",
+        "rk9": "LA2XU3AEdfrifGl6lj2x"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-brisbane-regional",
+      "name": "Brisbane Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-11-25",
+      "end": "2023-11-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000047",
+        "rk9": "BR2mBKHGFnebbtoHxW18"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-gdansk-regional",
+      "name": "Gdansk Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-11-25",
+      "end": "2023-11-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000048",
+        "rk9": "GD271hOVzPZjalyCaVtJ"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-stuttgart-regional",
+      "name": "Stuttgart Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-12-09",
+      "end": "2023-12-10",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000044",
+        "rk9": "ST2Ioba5mzZgxqROmLxW"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-san-antonio-regional",
+      "name": "San Antonio Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2023-12-15",
+      "end": "2023-12-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000043",
+        "rk9": "SAN2oKS0eXY6vLbFk3uM"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-portland-regional",
+      "name": "Portland Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-01-05",
+      "end": "2024-01-07",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000094",
+        "rk9": "PO2b9WxRw223EMcjpOaW"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-charlotte-regional",
+      "name": "Charlotte Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-01-19",
+      "end": "2024-01-21",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000095",
+        "rk9": "CHA2pGWrNLxBnP8EuHex"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-liverpool-regional",
+      "name": "Liverpool Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-01-27",
+      "end": "2024-01-28",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000096",
+        "rk9": "LIV02mkoFE9bn1wGAf0J"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-knoxville-regional",
+      "name": "Knoxville Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-02-02",
+      "end": "2024-02-04",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000099",
+        "rk9": "KNO2mNAEkSbVm7oYfOvU"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-melbourne-regional",
+      "name": "Melbourne Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-02-03",
+      "end": "2024-02-04",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000098",
+        "rk9": "MEL2mR43t5En6wmkmM2K"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-dortmund-regional",
+      "name": "Dortmund Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-02-10",
+      "end": "2024-02-11",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000101",
+        "rk9": "DOR2mKpKsaHNWWKhpJRk"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-utrecht-regional",
+      "name": "Utrecht Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-03-02",
+      "end": "2024-03-03",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000102",
+        "rk9": "UTR02qceDeeOiTdLMLLF"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-goiania-regional",
+      "name": "Goiânia Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-03-09",
+      "end": "2024-03-10",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000103",
+        "rk9": "GOI02o7IDmbKTLBtCoTt"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-vancouver-regional",
+      "name": "Vancouver Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-03-22",
+      "end": "2024-03-24",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000104",
+        "rk9": "VAN02mE7gEJ80KMx7HC4"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-europe-international",
+      "name": "Europe Pokémon VGC International Championship 2024",
+      "tier": "international",
+      "season": 2024,
+      "start": "2024-04-05",
+      "end": "2024-04-07",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000100",
+        "rk9": "EU02whGbj7Vqpe87mRZT"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-orlando-regional",
+      "name": "Orlando Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-04-12",
+      "end": "2024-04-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000106",
+        "rk9": "ORL02mkY0cJRxgsXs1kS"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-perth-regional",
+      "name": "Perth Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-04-13",
+      "end": "2024-04-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000105",
+        "rk9": "PER02wgSg7uJW7d8FwUe"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-sao-paulo-regional",
+      "name": "São Paulo Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-04-20",
+      "end": "2024-04-21",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000107",
+        "rk9": "SAO02wq5kpeo4ES9gWjc"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-indianapolis-regional",
+      "name": "Indianapolis Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-05-03",
+      "end": "2024-05-05",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000108",
+        "rk9": "IND02mCwIuhUMs3NdM7W"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-stockholm-regional",
+      "name": "Stockholm Pokémon VGC Regional Championships 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-05-11",
+      "end": "2024-05-12",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000109",
+        "rk9": "STO02wl80bWeQOIO2bxP"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-santiago-regional",
+      "name": "Santiago Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-05-18",
+      "end": "2024-05-19",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000110",
+        "rk9": "STG02w4A6uklqs9VCPzh"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-los-angeles-regional",
+      "name": "Los Angeles Pokémon VGC Regional Championship 2024",
+      "tier": "regional",
+      "season": 2024,
+      "start": "2024-05-24",
+      "end": "2024-05-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000111",
+        "rk9": "LA02m1nh2pWv0jkLpveI"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-bologna-special",
+      "name": "Bologna Pokémon VGC Special Event 2024",
+      "tier": "special",
+      "season": 2024,
+      "start": "2024-06-01",
+      "end": "2024-06-02",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000112",
+        "rk9": "BOL02JtZY7MHanrpX1yg"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-north-america-international",
+      "name": "North America Pokémon VGC International Championship 2024",
+      "tier": "international",
+      "season": 2024,
+      "start": "2024-06-07",
+      "end": "2024-06-09",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000113",
+        "rk9": "NA02mtILnc5ycfC7jXkD"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2024-worlds",
+      "name": "2024 Pokémon VGC World Championship",
+      "tier": "worlds",
+      "season": 2024,
+      "start": "2024-08-16",
+      "end": "2024-08-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000114",
+        "rk9": "WCS02wi0zpmUDdrwWkd1"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-baltimore-regional",
+      "name": "Baltimore Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-09-13",
+      "end": "2024-09-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000115",
+        "rk9": "BA02mLVeF4Ne522zgw2g"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-dortmund-regional",
+      "name": "Dortmund Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-09-28",
+      "end": "2024-09-29",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000116",
+        "rk9": "DO02mJZ9LYottwboPEsc"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-joinville-regional",
+      "name": "Joinville Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-09-28",
+      "end": "2024-09-29",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000117",
+        "rk9": "JO02mU7kgPGWWy7sGaZD"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-lima-special",
+      "name": "2025 Lima VG Special Event - Masters",
+      "tier": "special",
+      "season": 2025,
+      "start": "2024-10-04",
+      "end": "2024-10-05",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000118",
+        "rk9": "LIM25"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-louisville-regional",
+      "name": "Louisville Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-10-11",
+      "end": "2024-10-13",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000119",
+        "rk9": "LO02wN7bBUcbKnNZIF50"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-lille-regional",
+      "name": "Lille Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-10-19",
+      "end": "2024-10-20",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000120",
+        "rk9": "LI02wL9KwFMiJ5BUcjhl"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-gdansk-regional",
+      "name": "Gdansk Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-11-02",
+      "end": "2024-11-03",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000122",
+        "rk9": "GD02mwVq96xvsXdSkmUk"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-buenos-aires-special",
+      "name": "2025 Buenos Aires VG Special Event",
+      "tier": "special",
+      "season": 2025,
+      "start": "2024-11-09",
+      "end": "2024-11-10",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000123",
+        "rk9": "BsAs25"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-latin-america-international",
+      "name": "Latin America Pokémon VGC International Championship 2025",
+      "tier": "international",
+      "season": 2025,
+      "start": "2024-11-15",
+      "end": "2024-11-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000124",
+        "rk9": "LA02wmhcWKPq3P8MHq4H"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-sacramento-regional",
+      "name": "Sacramento Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-11-22",
+      "end": "2024-11-24",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000125",
+        "rk9": "SC02wuJ9D2cOLVUOmpek"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-stuttgart-regional",
+      "name": "Stuttgart Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-11-30",
+      "end": "2024-12-01",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000126",
+        "rk9": "SG02m6eMONNt71ZUZ5Qm"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-bogota-special",
+      "name": "2025 Bogotá VG Special Event - Masters",
+      "tier": "special",
+      "season": 2025,
+      "start": "2024-12-07",
+      "end": "2024-12-08",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000128",
+        "rk9": "BOG25"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-perth-regional",
+      "name": "Perth Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-12-07",
+      "end": "2024-12-08",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000127",
+        "rk9": "PE02mNpBnrT08F7BpSQ6"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-toronto-regional",
+      "name": "Toronto Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2024-12-13",
+      "end": "2024-12-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000129",
+        "rk9": "TO02wjgjx5qkeEXkZSg4"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-birmingham-regional",
+      "name": "Birmingham Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-01-18",
+      "end": "2025-01-19",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000130",
+        "rk9": "BH02mdxLHQEVsERPYYF5"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-rio-de-janeiro-regional",
+      "name": "Rio de Janeiro Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-01-18",
+      "end": "2025-01-19",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000131",
+        "rk9": "RJ02mNx2g60HsTVLL1uh"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-san-antonio-regional",
+      "name": "San Antonio Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-01-24",
+      "end": "2025-01-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000132",
+        "rk9": "SA02mXg0A7diaScRqchn"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-merida-regional",
+      "name": "Merida Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-02-08",
+      "end": "2025-02-09",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000133",
+        "rk9": "ME02mid057C0PMIYE1jw"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-puerto-rico-special",
+      "name": "2025 Puerto Rico VG Special Event",
+      "tier": "special",
+      "season": 2025,
+      "start": "2025-02-15",
+      "end": "2025-02-16",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000134",
+        "rk9": "PR25"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-europe-international",
+      "name": "Europe Pokémon VGC International Championship 2025",
+      "tier": "international",
+      "season": 2025,
+      "start": "2025-02-21",
+      "end": "2025-02-23",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000135",
+        "rk9": "EU02wkicYrI5tDhiWCOZ"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-vancouver-regional",
+      "name": "Vancouver Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-03-07",
+      "end": "2025-03-09",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000137",
+        "rk9": "VC02mEl6ma902dsptucd"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-fortaleza-regional",
+      "name": "Fortaleza Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-03-08",
+      "end": "2025-03-09",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000136",
+        "rk9": "FO02wYhGf5daQesaYHiL"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-stockholm-regional",
+      "name": "Stockholm Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-03-22",
+      "end": "2025-03-23",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000138",
+        "rk9": "SH02w4Ag4iAflrn3M6by"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-brisbane-regional",
+      "name": "Brisbane Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-03-29",
+      "end": "2025-03-30",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000139",
+        "rk9": "BR02wTvDAqBsvafvOFw0"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-atlanta-regional",
+      "name": "Atlanta Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-04-11",
+      "end": "2025-04-13",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000140",
+        "rk9": "AT02mCOVbNlesfduMvAG"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-monterrey-regional",
+      "name": "Monterrey Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-04-19",
+      "end": "2025-04-20",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000141",
+        "rk9": "MO02mSrMx72SFFA3P5to"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-seville-special",
+      "name": "Seville Pokémon VGC Special Event 2025",
+      "tier": "special",
+      "season": 2025,
+      "start": "2025-04-26",
+      "end": "2025-04-27",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000142",
+        "rk9": "SE02wgxqPfYjmtgV7AOX"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-milwaukee-regional",
+      "name": "Milwaukee Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-05-02",
+      "end": "2025-05-04",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000143",
+        "rk9": "MK02mhMhzTIaN1ogfKuk"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-melbourne-regional",
+      "name": "Melbourne Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-05-17",
+      "end": "2025-05-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000144",
+        "rk9": "MB02mnl6P5kCcIwWxeQN"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-santiago-regional",
+      "name": "Santiago Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-05-17",
+      "end": "2025-05-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000146",
+        "rk9": "ST02mRQvczaQ9ttMvmaC"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-utrecht-special",
+      "name": "Utrecht Pokémon VGC Special Event 2025",
+      "tier": "special",
+      "season": 2025,
+      "start": "2025-05-17",
+      "end": "2025-05-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000145",
+        "rk9": "UT02wI5ZYvldgytMwgzB1"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-portland-regional",
+      "name": "Portland Pokémon VGC Regional Championship 2025",
+      "tier": "regional",
+      "season": 2025,
+      "start": "2025-05-23",
+      "end": "2025-05-25",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000147",
+        "rk9": "PO02myFTTFpr8CfJ9ksE"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-bologna-special",
+      "name": "Bologna Pokémon VGC Special Event 2025",
+      "tier": "special",
+      "season": 2025,
+      "start": "2025-05-31",
+      "end": "2025-06-01",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000148",
+        "rk9": "BO02wziGA2z3KdFz9tGk"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-north-america-international",
+      "name": "North America Pokémon VGC International Championship 2025",
+      "tier": "international",
+      "season": 2025,
+      "start": "2025-06-13",
+      "end": "2025-06-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000149",
+        "rk9": "NA02wFHPyTOSTSFEbwHA"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2025-worlds",
+      "name": "Pokémon VGC World Championship 2025",
+      "tier": "worlds",
+      "season": 2025,
+      "start": "2025-08-15",
+      "end": "2025-08-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000150",
+        "rk9": "WCS02wcZg4VXtaqyIk5L"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2026-frankfurt-regional",
+      "name": "2026 Frankfurt Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-09-13",
+      "end": "2025-09-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000066"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000151",
+          "rk9": "FR02mk9EZ28MWiUNIsTN"
+        }
+      ]
+    },
+    {
+      "id": "2026-monterrey-regional",
+      "name": "2026 Monterrey Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-09-13",
+      "end": "2025-09-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000065"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000152",
+          "rk9": "MT02mEWqwYNpTSVPcblx"
+        }
+      ]
+    },
+    {
+      "id": "2026-pittsburgh-regional",
+      "name": "2026 Pittsburgh Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-09-19",
+      "end": "2025-09-21",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000064"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000153",
+          "rk9": "PT02mMVCgJGPQcHccDoy"
+        }
+      ]
+    },
+    {
+      "id": "2026-milwaukee-regional",
+      "name": "2026 Milwaukee Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-10-10",
+      "end": "2025-10-12",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000062"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000155",
+          "rk9": "MK02mx9kmM49UZ5g4JxH"
+        }
+      ]
+    },
+    {
+      "id": "2026-belo-horizonte-regional",
+      "name": "2026 Belo Horizonte Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-10-11",
+      "end": "2025-10-12",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000063"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000154",
+          "rk9": "BE02wX9mUPbgJsSba2pR"
+        }
+      ]
+    },
+    {
+      "id": "2026-lille-regional",
+      "name": "2026 Lille Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-10-25",
+      "end": "2025-10-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000061"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000157",
+          "rk9": "LL02aDtPZHuHLDewaIqy"
+        }
+      ]
+    },
+    {
+      "id": "2026-brisbane-regional",
+      "name": "2026 Brisbane Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-11-01",
+      "end": "2025-11-02",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000060"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000158",
+          "rk9": "BR02nX95OUm3tbvzmSPv"
+        }
+      ]
+    },
+    {
+      "id": "2026-gdansk-regional",
+      "name": "2026 Gdańsk Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-11-01",
+      "end": "2025-11-02",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000059"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000159",
+          "rk9": "GD02yFCaTDuKwnIR9IKd"
+        }
+      ]
+    },
+    {
+      "id": "2026-las-vegas-regional",
+      "name": "2026 Las Vegas Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-11-14",
+      "end": "2025-11-16",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000058"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000160",
+          "rk9": "LV02kSgge3zYTKAwlomv"
+        }
+      ]
+    },
+    {
+      "id": "2026-buenos-aires-special",
+      "name": "Buenos Aires Special Championships 2026 - VG",
+      "tier": "special",
+      "season": 2026,
+      "start": "2025-11-15",
+      "end": "2025-11-16",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000161",
+        "rk9": "BSAS26"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2026-latin-america-international",
+      "name": "2026 Latin America Pokémon VGC International Championships",
+      "tier": "international",
+      "season": 2026,
+      "start": "2025-11-21",
+      "end": "2025-11-23",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000057"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000162",
+          "rk9": "LA0226md2zDgZtmvexIY"
+        }
+      ]
+    },
+    {
+      "id": "2026-stuttgart-regional",
+      "name": "2026 Stuttgart Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2025-11-29",
+      "end": "2025-11-30",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000056"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000163",
+          "rk9": "SG02gVKM38QMVGTcAiZN"
+        }
+      ]
+    },
+    {
+      "id": "2026-toronto-regional",
+      "name": "2026 Toronto Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-01-16",
+      "end": "2026-01-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000055"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000164",
+          "rk9": "TO027Rvi7XmbN1f355Nc"
+        }
+      ]
+    },
+    {
+      "id": "2026-auckland-special",
+      "name": "2026 Auckland Pokemon Video Game Special Championships",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-01-24",
+      "end": "2026-01-25",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000169",
+        "rk9": "Kpuxxk"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2026-birmingham-regional",
+      "name": "2026 Birmingham Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-01-24",
+      "end": "2026-01-25",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000054"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000166",
+          "rk9": "BH02mBOy0UgfISzHnNdU"
+        }
+      ]
+    },
+    {
+      "id": "2026-merida-regional",
+      "name": "2026 Mérida Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-01-24",
+      "end": "2026-01-25",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000053"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000167",
+          "rk9": "ME02w00ChbJUX07ROH4K"
+        }
+      ]
+    },
+    {
+      "id": "2026-santiago-regional",
+      "name": "2026 Santiago Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-02-07",
+      "end": "2026-02-08",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000051"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000171",
+          "rk9": "ST02KJ5wqNl34q3KGE8N"
+        }
+      ]
+    },
+    {
+      "id": "2026-sydney-regional",
+      "name": "2026 Sydney Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-02-07",
+      "end": "2026-02-08",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000052"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000170",
+          "rk9": "SY02sMDp6JmCcnCynSLn"
+        }
+      ]
+    },
+    {
+      "id": "2026-europe-international",
+      "name": "2026 Europe Pokémon VGC International Championships",
+      "tier": "international",
+      "season": 2026,
+      "start": "2026-02-13",
+      "end": "2026-02-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000050"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000172",
+          "rk9": "EU02mADIyxk2QHCU8dqx"
+        }
+      ]
+    },
+    {
+      "id": "2026-seattle-regional",
+      "name": "2026 Seattle Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-02-27",
+      "end": "2026-03-01",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000049"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000173",
+          "rk9": "SE027LIri9yqbewCPonE"
+        }
+      ]
+    },
+    {
+      "id": "2026-san-juan-special",
+      "name": "2026 San Juan Pokémon VG Special Championships",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-03-07",
+      "end": "2026-03-07",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000086"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000174",
+          "rk9": "SJU26-VG"
+        }
+      ]
+    },
+    {
+      "id": "2026-curitiba-regional",
+      "name": "2026 Curitiba Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-03-14",
+      "end": "2026-03-15",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000048"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000175",
+          "rk9": "CU02wOcwtjVNH6QdhfNE"
+        }
+      ]
+    },
+    {
+      "id": "2026-houston-regional",
+      "name": "2026 Houston Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-03-20",
+      "end": "2026-03-22",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000047"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000176",
+          "rk9": "HO02w2PgpC7mWHP8zYRI"
+        }
+      ]
+    },
+    {
+      "id": "2026-seville-special",
+      "name": "2026 Seville Pokémon VGC Special Championships",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-03-28",
+      "end": "2026-03-29",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000046"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000177",
+          "rk9": "SV02wtoHf5SDBUM0ntB2"
+        }
+      ]
+    },
+    {
+      "id": "2026-south-africa-special",
+      "name": "South Africa Pokémon Special Event",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-03-28",
+      "end": "2026-03-29",
+      "include": false,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000178",
+        "rk9": "SouthAfricaPokémonSpecialEvent"
+      },
+      "alternates": [],
+      "notes": "Excluded: source has 13 players, all results recorded as losses (not usable VGC data)."
+    },
+    {
+      "id": "2026-orlando-regional",
+      "name": "2026 Orlando Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-04-03",
+      "end": "2026-04-05",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000045"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000179",
+          "rk9": "OR02wF0GhaiorROTkFlu"
+        }
+      ]
+    },
+    {
+      "id": "2026-queretaro-regional",
+      "name": "2026 Querétaro Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-04-04",
+      "end": "2026-04-05",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000044"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000180",
+          "rk9": "QT02wgHCgGOEh4NP4jLE"
+        }
+      ]
+    },
+    {
+      "id": "2026-prague-regional",
+      "name": "2026 Prague Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-04-25",
+      "end": "2026-04-26",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000043"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000181",
+          "rk9": "PR02wayEt6qQBnpFi6cp"
+        }
+      ]
+    },
+    {
+      "id": "2026-los-angeles-regional",
+      "name": "2026 Los Angeles Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-05-08",
+      "end": "2026-05-10",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000042"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000182",
+          "rk9": "LS02w5lpCOiMwPPo7QWD"
+        }
+      ]
+    },
+    {
+      "id": "2026-campinas-regional",
+      "name": "2026 Campinas Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-05-16",
+      "end": "2026-05-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000040"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000184",
+          "rk9": "CA02wLAJ2mRyQI5kryVw"
+        }
+      ]
+    },
+    {
+      "id": "2026-utrecht-regional",
+      "name": "2026 Utrecht Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-05-16",
+      "end": "2026-05-17",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000041"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000183",
+          "rk9": "UT02wFHDCjnKgZ9Gscu7"
+        }
+      ]
+    },
+    {
+      "id": "2026-lima-special",
+      "name": "2026 Lima Pokémon VG Special Championships",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-05-23",
+      "end": "2026-05-24",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v1",
+        "sourceId": "0000186",
+        "rk9": "LIM26"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2026-melbourne-regional",
+      "name": "2026 Melbourne Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-05-23",
+      "end": "2026-05-24",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000039"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000185",
+          "rk9": "MB02w71HQZzTvTOYLtXb"
+        }
+      ]
+    },
+    {
+      "id": "2026-indianapolis-regional",
+      "name": "2026 Indianapolis Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2026,
+      "start": "2026-05-29",
+      "end": "2026-05-31",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000038"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000187",
+          "rk9": "IN02wbUMQOt2eNv12cgC"
+        }
+      ]
+    },
+    {
+      "id": "2026-turin-special",
+      "name": "2026 Turin Pokémon VGC Special Championships",
+      "tier": "special",
+      "season": 2026,
+      "start": "2026-06-06",
+      "end": "2026-06-07",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000037"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000188",
+          "rk9": "TU02wKzv4cT2BBiI9dEg"
+        }
+      ]
+    },
+    {
+      "id": "2026-north-america-international",
+      "name": "2026 North America Pokémon VGC International Championships",
+      "tier": "international",
+      "season": 2026,
+      "start": "2026-06-12",
+      "end": "2026-06-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000036"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000190",
+          "rk9": "NA02wgUPFDXKmQmqILwS"
+        }
+      ]
+    },
+    {
+      "id": "2026-worlds",
+      "name": "2026 Pokémon VGC World Championship",
+      "tier": "worlds",
+      "season": 2026,
+      "start": "2026-08-28",
+      "end": "2026-08-30",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000035"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000191",
+          "rk9": "WCS02wAQpCIaqFmXxER4"
+        }
+      ]
+    },
+    {
+      "id": "2027-baltimore-regional",
+      "name": "2027 Baltimore Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-09-18",
+      "end": "2026-09-20",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000034"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000192",
+          "rk9": "BA002-JL3KVbvivVKNAc"
+        }
+      ]
+    },
+    {
+      "id": "2027-brisbane-regional",
+      "name": "2027 Brisbane Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-09-26",
+      "end": "2026-09-27",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000068"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000193",
+          "rk9": "BR002-IU5yO1W76UpdyA"
+        }
+      ]
+    },
+    {
+      "id": "2027-frankfurt-regional",
+      "name": "2027 Frankfurt Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-09-26",
+      "end": "2026-09-27",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000070"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000194",
+          "rk9": "FR002-fiunEHp9wx4mh4"
+        }
+      ]
+    },
+    {
+      "id": "2027-recife-regional",
+      "name": "2027 Recife Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-10-03",
+      "end": "2026-10-04",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000072"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-louisville-regional",
+      "name": "2027 Louisville Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-10-09",
+      "end": "2026-10-11",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000074"
+      },
+      "alternates": [
+        {
+          "feed": "pokedata-v1",
+          "sourceId": "0000195",
+          "rk9": "LO002-drfp6esCSpyU3s"
+        }
+      ]
+    },
+    {
+      "id": "2027-nice-regional",
+      "name": "2027 Nice Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-10-17",
+      "end": "2026-10-18",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000076"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-puebla-regional",
+      "name": "2027 Puebla Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-10-24",
+      "end": "2026-10-25",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000078"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-gdansk-regional",
+      "name": "2027 Gdansk Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-10-31",
+      "end": "2026-11-01",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000080"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-buenos-aires-special",
+      "name": "2027 Buenos Aires Pokémon VG Special Championships",
+      "tier": "special",
+      "season": 2027,
+      "start": "2026-11-14",
+      "end": "2026-11-14",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000084"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-latin-america-international",
+      "name": "2027 Latin America Pokémon VGC International Championships",
+      "tier": "international",
+      "season": 2027,
+      "start": "2026-11-20",
+      "end": "2026-11-22",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000088"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-stuttgart-regional",
+      "name": "2027 Stuttgart Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-11-28",
+      "end": "2026-11-29",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000090"
+      },
+      "alternates": []
+    },
+    {
+      "id": "2027-las-vegas-regional",
+      "name": "2027 Las Vegas Pokémon VGC Regional Championships",
+      "tier": "regional",
+      "season": 2027,
+      "start": "2026-12-04",
+      "end": "2026-12-06",
+      "include": true,
+      "source": {
+        "feed": "pokedata-v2",
+        "sourceId": "1000093"
+      },
+      "alternates": []
+    }
+  ]
+}

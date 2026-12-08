@@ -4,3 +4,6 @@ dist/
 .data-source/
 .qa/
 *.log
+# Player ratings: HTTP cache and build outputs (rebuilt from data/ratings/raw)
+.cache/
+data/ratings/build/

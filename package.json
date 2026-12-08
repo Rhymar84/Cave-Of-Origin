@@ -10,7 +10,10 @@
     "test": "node --test tests/*.test.mjs",
     "data:refresh": "node scripts/build-data.mjs",
     "regulation": "node scripts/new-regulation.mjs",
-    "usage:refresh": "node scripts/refresh-usage.mjs"
+    "usage:refresh": "node scripts/refresh-usage.mjs",
+    "ratings:discover": "node scripts/ratings/discover.mjs",
+    "ratings:fetch": "node scripts/ratings/fetch.mjs",
+    "ratings:ingest": "node scripts/ratings/ingest.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",

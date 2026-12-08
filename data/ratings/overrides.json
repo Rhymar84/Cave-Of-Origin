@@ -1,0 +1,174 @@
+{
+  "$comment": "Manual identity decisions. See scripts/ratings/lib/identity.mjs for the format. Entries with reviewed:false are conservative defaults (split rather than merge) awaiting a person's check.",
+  "aliases": [],
+  "merges": [],
+  "assign": [
+    {
+      "event": "2024-orlando-regional",
+      "placing": 364,
+      "name": "Matthew Suarez",
+      "player": "new",
+      "reason": "Matthew Suarez [US]: trainer \"Matt\" at the same event as TTV-izMatti (#522); two people"
+    },
+    {
+      "event": "2025-puerto-rico-special",
+      "placing": 82,
+      "name": "Matthew Suarez",
+      "player": "new",
+      "reason": "Matthew Suarez [US]: no trainer name at source; cannot tell izMatti from the Orlando 2024 \"Matt\"",
+      "reviewed": false
+    },
+    {
+      "event": "2024-los-angeles-regional",
+      "placing": 356,
+      "name": "Daniel Reyes",
+      "player": "new",
+      "reason": "Daniel Reyes [US]: event has phantom duplicate rows and no trainer names; cannot tell which (if either) is the usual \"Daniel\"",
+      "reviewed": false
+    },
+    {
+      "event": "2024-los-angeles-regional",
+      "placing": 445,
+      "name": "Daniel Reyes",
+      "player": "new",
+      "reason": "Daniel Reyes [US]: as #356",
+      "reviewed": false
+    },
+    {
+      "event": "2025-baltimore-regional",
+      "placing": 120,
+      "name": "Joshua Robinson",
+      "player": "new",
+      "reason": "Joshua Robinson [US]: second Joshua Robinson alongside \"Quiv\" (#60); same team, different person"
+    },
+    {
+      "event": "2025-toronto-regional",
+      "placing": 78,
+      "name": "Joshua Robinson",
+      "player": {
+        "event": "2025-baltimore-regional",
+        "placing": 120
+      },
+      "reason": "Joshua Robinson [US]: again alongside \"Quiv\" (#426) with the same shared team"
+    },
+    {
+      "event": "2025-louisville-regional",
+      "placing": 13,
+      "name": "Joshua Robinson",
+      "player": "new",
+      "reason": "Joshua Robinson [US]: trainer \"Kaneoji\", unlike Quiv's constant \"Quiv\"; may be the Baltimore/Toronto #2 player",
+      "reviewed": false
+    },
+    {
+      "event": "2025-sacramento-regional",
+      "placing": 275,
+      "name": "David Ochoa",
+      "player": "new",
+      "reason": "David Ochoa [US]: two David Ochoas, no trainer names at source; one may be \"pokerunner38\"",
+      "reviewed": false
+    },
+    {
+      "event": "2025-sacramento-regional",
+      "placing": 445,
+      "name": "David Ochoa",
+      "player": "new",
+      "reason": "David Ochoa [US]: as #275",
+      "reviewed": false
+    },
+    {
+      "event": "2025-monterrey-regional",
+      "placing": 118,
+      "name": "Ricardo Rodriguez",
+      "player": "new",
+      "reason": "Ricardo Rodriguez [MX]: trainer \"Pianosaurus\"; a different person from \"Ricardo\" (both play Monterrey/Puebla)"
+    },
+    {
+      "event": "2026-santiago-regional",
+      "placing": 125,
+      "name": "Pablo Torres",
+      "player": "new",
+      "reason": "Pablo Torres [CL]: trainer \"Topabli\" at the same event as STKSigurboy (#161); two people"
+    },
+    {
+      "event": "2027-latin-america-international",
+      "placing": 68,
+      "name": "Pablo Torres",
+      "player": "new",
+      "reason": "Pablo Torres [CL]: trainer \"FushigiVGC\", matches neither known Pablo Torres",
+      "reviewed": false
+    },
+    {
+      "event": "2026-seattle-regional",
+      "placing": 746,
+      "name": "Noah Gardner",
+      "player": "new",
+      "reason": "Noah Gardner [US]: trainer \"Noah\"; a different person from MemesNDreams (both at Indianapolis 2026)"
+    },
+    {
+      "event": "2026-san-juan-special",
+      "placing": 29,
+      "name": "Noah Gardner",
+      "player": "new",
+      "reason": "Noah Gardner [US]: no trainer name at source; MemesNDreams or the other Noah Gardner",
+      "reviewed": false
+    },
+    {
+      "event": "2026-latin-america-international",
+      "placing": 430,
+      "name": "Felipe Ferreira",
+      "player": "new",
+      "reason": "Felipe Ferreira [BR]: two entrants both named \"Felipe\" (#187, #431); different teams",
+      "reviewed": false
+    },
+    {
+      "event": "2026-curitiba-regional",
+      "placing": 152,
+      "name": "Felipe Ferreira",
+      "player": "new",
+      "reason": "Felipe Ferreira [BR]: trainer \"Felipe\" matches both known Felipe Ferreiras",
+      "reviewed": false
+    },
+    {
+      "event": "2027-recife-regional",
+      "placing": 116,
+      "name": "Felipe Ferreira",
+      "player": "new",
+      "reason": "Felipe Ferreira [BR]: trainer \"Ardomus\", matches neither",
+      "reviewed": false
+    },
+    {
+      "event": "2026-campinas-regional",
+      "placing": 173,
+      "name": "Bruno Leite",
+      "player": "new",
+      "reason": "Bruno Leite [BR]: two entrants both \"Bruno\" (#88, #163); different teams",
+      "reviewed": false
+    },
+    {
+      "event": "2027-recife-regional",
+      "placing": 179,
+      "name": "Bruno Leite",
+      "player": "new",
+      "reason": "Bruno Leite [BR]: trainer \"Bruno\" matches both known Bruno Leites",
+      "reviewed": false
+    },
+    {
+      "event": "2027-latin-america-international",
+      "placing": 347,
+      "name": "Bruno Leite",
+      "player": "new",
+      "reason": "Bruno Leite [BR]: trainer \"Bruno\" matches both known Bruno Leites",
+      "reviewed": false
+    },
+    {
+      "event": "2027-las-vegas-regional",
+      "placing": 967,
+      "name": "Noah Gardner",
+      "player": {
+        "event": "2026-seattle-regional",
+        "placing": 746
+      },
+      "reason": "Noah Gardner [US]: trainer \"Noah\", the non-MemesNDreams Noah Gardner"
+    }
+  ]
+}
