@@ -1,6 +1,6 @@
 # Updating to a new regulation
 
-Pokémon Champions changes regulation every few months (M-B → M-C → M-D → …). DexLab keeps everything about regulations in one file, `regulations.json`, and switching is one command.
+Pokémon Champions changes regulation every few months (M-B → M-C → M-D → …). Cave of Origin keeps everything about regulations in one file, `regulations.json`, and switching is one command.
 
 ## TL;DR
 
@@ -67,7 +67,7 @@ Teams are stored in each visitor's browser and remember their pool by ID. Teams 
 
 ## Usage data around a switch
 
-Regulation pools only show usage reports dated inside their own window. On launch day the provider usually has nothing dated within the new regulation, so DexLab says so rather than showing the previous regulation's numbers. Reports appear on their own once the provider publishes them, with no redeploy needed. National Dex keeps using the provider's latest undated sample.
+Regulation pools only show usage reports dated inside their own window. On launch day the provider usually has nothing dated within the new regulation, so Cave of Origin says so rather than showing the previous regulation's numbers. Reports appear on their own once the provider publishes them, with no redeploy needed. National Dex keeps using the provider's latest undated sample.
 
 ## If something goes wrong
 

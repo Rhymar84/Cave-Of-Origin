@@ -1,4 +1,5 @@
 import { toID } from "./engine.mjs";
+import { siteUrl } from "./paths.mjs";
 
 const cache = new Map();
 const pending = new Map();
@@ -191,7 +192,7 @@ export async function loadUsage(pokemon, format) {
       // Smogon does not permit cross-origin browser fetches. Serve a dated,
       // normalized report from this static host; refresh it before deployment.
       const archive = await getJSON(
-        `${import.meta.env?.BASE_URL || "./"}data/usage-national.json`,
+        siteUrl("data/usage-national.json"),
       );
       const groups = archive.pokemon?.[pokemon.name];
       if (!groups)

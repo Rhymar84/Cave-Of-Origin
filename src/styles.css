@@ -290,33 +290,6 @@ strong {
     sans-serif;
   color: var(--muted);
 }
-.brand-symbol {
-  position: relative;
-  width: 33px;
-  height: 33px;
-  border: 3px solid var(--lime);
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.brand-symbol:before {
-  position: absolute;
-  content: "";
-  height: 3px;
-  background: var(--lime);
-  left: 0;
-  right: 0;
-}
-.brand-symbol > span {
-  position: relative;
-  width: 11px;
-  height: 11px;
-  border: 3px solid var(--lime);
-  border-radius: 50%;
-  background: var(--ui-surface, #121720);
-}
 .main-nav {
   align-self: stretch;
   display: flex;
@@ -2246,10 +2219,6 @@ main {
   .brand {
     min-width: 0;
     font-size: 1.5rem;
-  }
-  .brand-symbol {
-    width: 29px;
-    height: 29px;
   }
   .header-right {
     order: 1;

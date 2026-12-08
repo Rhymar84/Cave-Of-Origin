@@ -1,4 +1,32 @@
-/* Semantic overrides. Classic uses the original colour fallbacks in styles.css. */
+/* Semantic overrides. Classic ("Midnight") uses the original colour fallbacks in styles.css. */
+/* Kyogre: the default Cave of Origin look. Pastel sea blues, white surfaces,
+   with Kyogre's red reserved for warnings and destructive actions. */
+:root[data-theme="kyogre"] {
+  color-scheme: light;
+  --ui-canvas: #f0f6fd;
+  --ui-surface: #ffffff;
+  --ui-raised: #f5f9fe;
+  --ui-elevated: #e2eefb;
+  --ui-border: #cfe0f3;
+  --ui-border-strong: #a2bfe1;
+  --ui-muted: #56708f;
+  --ui-secondary: #475f7d;
+  --ui-text: #24395a;
+  --ui-heading: #132a4b;
+  --ui-accent: #2f6db5;
+  --ui-accent-hover: #245a98;
+  --ui-accent-ink: #ffffff;
+  --ui-soft: #4b78ab;
+  --ui-success-bg: #deedfc;
+  --ui-purple: #5b55b4;
+  --ui-purple-bg: #ebeafb;
+  --ui-warning: #7d5300;
+  --ui-warning-bg: #fff1d6;
+  --ui-danger: #b12e3e;
+  --ui-danger-bg: #fbe3e7;
+  --ui-header: linear-gradient(100deg, #d4e7fb 0%, #e6f1fd 45%, #f7fbff 100%);
+  --ui-header-border: #c4d9f1;
+}
 :root[data-theme="daylight"] {
   color-scheme: light;
   --ui-canvas: #eef2f7;
@@ -74,8 +102,54 @@
 :root[data-theme] {
   --text: var(--ui-text, #e8eaf0);
 }
-:root[data-theme="daylight"] .type-badge {
+:root[data-theme="daylight"] .type-badge,
+:root[data-theme="kyogre"] .type-badge {
   color: color-mix(in srgb, var(--type) 45%, #172640);
+}
+
+/* Header and brand: shared by every page of the site. */
+.app-header {
+  background: var(--ui-header, var(--ui-surface, #121720));
+  border-bottom-color: var(--ui-header-border, var(--border));
+}
+.brand {
+  gap: 12px;
+  font-size: 1.45rem;
+  letter-spacing: -0.5px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.brand-light {
+  font-weight: 500;
+  font-style: italic;
+}
+.brand-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d8eafc 55%, #b9d6f5 100%);
+  box-shadow: inset 0 0 0 2px #ffffffaa, 0 2px 8px #2f6db522;
+  overflow: hidden;
+}
+.brand-mark img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  transform: translateY(2px);
+}
+.boot-mark {
+  width: 96px;
+  height: 96px;
+  margin-bottom: 8px;
+}
+.boot-mark img {
+  width: 90px;
+  height: 90px;
 }
 .theme-picker {
   display: flex;
@@ -104,6 +178,9 @@
 }
 @media (max-width: 480px) {
   .brand small { display: none; }
+  .brand { font-size: 1.1rem; gap: 8px; }
+  .brand-mark { width: 40px; height: 40px; }
+  .brand-mark img { width: 37px; height: 37px; }
 }
 @media (max-width: 380px) {
   .app-header { padding-inline: 10px; }

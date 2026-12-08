@@ -1,0 +1,10 @@
+{
+  // PowerShell on this machine blocks npm.ps1 ("running scripts is disabled").
+  // Use Command Prompt for terminals and tasks in this project instead.
+  "terminal.integrated.defaultProfile.windows": "Command Prompt",
+  "terminal.integrated.automationProfile.windows": {
+    "path": "${env:windir}\\System32\\cmd.exe"
+  },
+  // Hide VS Code's auto-detected "npm: …" tasks; use the ones in tasks.json.
+  "npm.autoDetect": "off"
+}

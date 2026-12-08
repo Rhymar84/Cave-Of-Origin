@@ -1,4 +1,4 @@
-// Switches DexLab to a new Champions regulation in one command.
+// Switches Cave of Origin to a new Champions regulation in one command.
 //
 //   npm run regulation -- M-E --start 2027-03-03 --end 2027-06-02
 //   npm run regulation -- M-E --check          (report only; changes nothing)
@@ -95,7 +95,7 @@ if (result.status !== 0) {
   fail(`Data build failed; ${CONFIG} has been restored. Fix the error above and try again.`);
 }
 console.log(`
-✔ DexLab now uses Regulation ${label}; ${outgoing.label} is archived at Showdown ${outgoing.showdown.slice(0, 7)}.
+✔ Cave of Origin now uses Regulation ${label}; ${outgoing.label} is archived at Showdown ${outgoing.showdown.slice(0, 7)}.
 
 Next:
   1. Review the changes listed above and the diff of ${CONFIG}.${outgoing.usageSeasons ? "" : `

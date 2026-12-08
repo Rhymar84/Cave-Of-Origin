@@ -2,18 +2,20 @@ import React, { useEffect, useState } from "react";
 import { Palette } from "lucide-react";
 
 const THEMES = [
-  ["classic", "Classic"],
+  ["kyogre", "Kyogre"],
   ["daylight", "Daylight"],
+  ["classic", "Midnight"],
   ["violet", "Violet"],
   ["ocean", "Ocean"],
 ];
-const STORAGE_KEY = "dexlab-theme-v1";
+// New key for the Cave of Origin rebrand so everyone starts on the Kyogre look.
+const STORAGE_KEY = "cave-of-origin-theme-v1";
 function savedTheme() {
   try {
     const value = localStorage.getItem(STORAGE_KEY);
     if (THEMES.some(([id]) => id === value)) return value;
   } catch { /* Theme selection still works when storage is unavailable. */ }
-  return "classic";
+  return "kyogre";
 }
 const initialTheme = savedTheme();
 document.documentElement.dataset.theme = initialTheme;

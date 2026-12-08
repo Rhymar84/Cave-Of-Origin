@@ -1,0 +1,40 @@
+{
+  // Run with Terminal > Run Task… (or Ctrl+Shift+B for the default build task).
+  // Tasks call npm.cmd through Command Prompt, so they work even when
+  // PowerShell blocks npm.ps1 ("running scripts is disabled on this system").
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run site (dev server)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "npm.cmd", "run", "dev"],
+      "group": { "kind": "build", "isDefault": true },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": { "regexp": "^x^" },
+        "background": {
+          "activatesOn": ".",
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      }
+    },
+    {
+      "label": "Install dependencies",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "npm.cmd", "install"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Run tests",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "npm.cmd", "test"],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -18,6 +18,8 @@ import { Profile } from "./Profile.jsx";
 import { Details } from "./Details.jsx";
 import { Moves } from "./Moves.jsx";
 import { ThemeSelector } from "./ThemeSelector.jsx";
+import { Brand, LogoMark, SITE_NAME } from "./Brand.jsx";
+import { siteUrl } from "./paths.mjs";
 import { Modal, TeamTray, IconButton } from "./common.jsx";
 import { makeSet, STATS, filterPokemon } from "./engine.mjs";
 import { STORAGE, LEGACY_STORAGE, migrateSavedTeams } from "./storage.mjs";
@@ -178,23 +180,7 @@ function App({ data }) {
   return (
     <>
       <header className="app-header">
-        <a
-          className="brand"
-          href="#"
-          aria-label="DexLab home"
-          onClick={(e) => {
-            e.preventDefault();
-            setView("explore");
-          }}
-        >
-          <span className="brand-symbol">
-            <span />
-          </span>
-          <span>
-            dex<span className="brand-light">lab</span>
-            <small>POKÉMON WORKSPACE</small>
-          </span>
-        </a>
+        <Brand />
         <nav className="main-nav" aria-label="Main navigation">
           {[
             ["explore", "Pokémon explorer", Search],
@@ -443,9 +429,9 @@ function App({ data }) {
         <Modal title="Data, sources & help" onClose={() => setModal("")}>
           <div className="about-content">
             <p>
-              DexLab combines Pokémon Showdown’s format data with on-demand
-              competitive usage reports. Core searching and team editing work
-              from the included data snapshot.
+              {SITE_NAME}’s teambuilder combines Pokémon Showdown’s format data
+              with on-demand competitive usage reports. Core searching and team
+              editing work from the included data snapshot.
             </p>
             <h3>Data sources</h3>
             {data.sources.map((s) => (
@@ -488,7 +474,7 @@ function App({ data }) {
               Pokémon names and sprites belong to their respective owners.
               Sprites and game data from Pokémon Showdown;{" "}
               <a
-                href={`${import.meta.env.BASE_URL}licenses/pokemon-showdown.txt`}
+                href={siteUrl("licenses/pokemon-showdown.txt")}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -627,14 +613,12 @@ class ErrorBoundary extends React.Component {
 const root = createRoot(document.getElementById("root"));
 root.render(
   <div className="boot-screen">
-    <span className="brand-symbol">
-      <span />
-    </span>
-    <h1>Opening DexLab…</h1>
+    <LogoMark className="boot-mark" />
+    <h1>Opening the teambuilder…</h1>
     <p>Loading Pokémon and format data.</p>
   </div>,
 );
-fetch(`${import.meta.env.BASE_URL}data/dex.json?v=${__DEX_VERSION__}`)
+fetch(siteUrl(`data/dex.json?v=${__DEX_VERSION__}`))
   .then((r) => {
     if (!r.ok) throw new Error("Dataset could not be loaded");
     return r.json();

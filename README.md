@@ -1,8 +1,8 @@
-# DexLab: Pokémon Advanced Search
+# Cave of Origin: a VGC resource
 
 **Search Pokémon by what they can do, build teams for Pokémon Champions VGC, and check your team's coverage.**
 
-DexLab is a static web app with no backend, account, or API key. It runs from a bundled data snapshot generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so searching and team building are instant and need no network once the page has loaded.
+Cave of Origin is a static, multi-page web app: a home page links to each section, starting with the teambuilder (Pokémon explorer, set editor and team profile) at `/teambuilder/`. It has no backend, account, or API key. It runs from a bundled data snapshot generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so searching and team building are instant and need no network once the page has loaded.
 
 **Current regulation: Champions VGC Regulation M-D** (2 December 2026 – 3 March 2027)
 
@@ -26,7 +26,7 @@ DexLab is a static web app with no backend, account, or API key. It runs from a 
 - Calculated Speed tiers, an 18-type defensive matrix, and likely threats. Threats are ranked by how many of your Pokémon they hit super-effectively with STAB, then by usage.
 
 ### Everything else
-- Four themes (Classic, Daylight, Violet, Ocean), a responsive layout, keyboard-friendly pickers, and reduced-motion support.
+- Five themes (Kyogre, the default pastel-blue look, plus Daylight, Midnight, Violet and Ocean), a responsive layout, keyboard-friendly pickers, and reduced-motion support.
 
 ## Pokémon pools
 
@@ -85,7 +85,7 @@ That fetches the latest Showdown, archives the outgoing regulation, adds the new
 | Champions usage and rankings | [Pokémon Champions Battle Data](https://championsbattledata.com/api_guide) | Fetched live in the browser, cached for an hour, never mirrored. Used under [its API rules](https://championsbattledata.com/api-rules/). |
 | Sprites | Pokémon Showdown | Loaded on demand, with a Pokédex-number fallback. |
 
-Usage reports always say which sample they come from. A regulation pool only shows data dated within that regulation, so right after a switch you'll see "no data yet" rather than the previous regulation's numbers. When a Mega or other battle form has no report of its own, DexLab shows the starting form's report and labels it clearly. Regional and other distinct forms never borrow another form's data.
+Usage reports always say which sample they come from. A regulation pool only shows data dated within that regulation, so right after a switch you'll see "no data yet" rather than the previous regulation's numbers. When a Mega or other battle form has no report of its own, Cave of Origin shows the starting form's report and labels it clearly. Regional and other distinct forms never borrow another form's data.
 
 ## Limitations
 
@@ -98,6 +98,8 @@ Usage reports always say which sample they come from. A regulation pool only sho
 ## Project structure
 
 ```
+index.html              home page (welcome + section cards)
+teambuilder/index.html  teambuilder page
 regulations.json        regulation registry (the only place regulations are defined)
 scripts/
   build-data.mjs        builds public/data/dex.json from pinned Showdown commits
@@ -106,11 +108,13 @@ scripts/
 src/
   engine.mjs            filtering, stats, validation, import/export, threats (pure logic)
   api.mjs               usage and ranking requests
-  main.jsx              app shell; Explorer, Builder, Profile, Details and Moves screens
+  home.jsx              home page; add a SECTIONS entry for each new section
+  Brand.jsx             shared Kyogre logo and site name
+  main.jsx              teambuilder shell; Explorer, Builder, Profile, Details and Moves screens
 tests/                  domain, data, API and regulation-registry tests
 docs/                   maintainer guides
 ```
 
 ## Disclaimer
 
-Pokémon and all related names and artwork are trademarks of Nintendo, Game Freak, Creatures and The Pokémon Company. DexLab is an unofficial fan project and is not affiliated with or endorsed by them. Pokémon Showdown's license is included at `public/licenses/pokemon-showdown.txt`.
+Pokémon and all related names and artwork are trademarks of Nintendo, Game Freak, Creatures and The Pokémon Company. Cave of Origin is an unofficial fan project and is not affiliated with or endorsed by them. Pokémon Showdown's license is included at `public/licenses/pokemon-showdown.txt`.
