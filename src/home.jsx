@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowRight, Home as HomeIcon, Search, Shield, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Home as HomeIcon, Medal, Search, Shield, TrendingUp, Trophy, Users } from "lucide-react";
 import { Brand, LOGO_URL, SITE_NAME } from "./Brand.jsx";
 import { ThemeSelector } from "./ThemeSelector.jsx";
 import { siteUrl } from "./paths.mjs";
@@ -22,6 +22,20 @@ const SECTIONS = [
       [Search, "Pokémon explorer"],
       [Users, "Set editor & Showdown export"],
       [Shield, "Coverage, speed tiers & threats"],
+    ],
+  },
+  {
+    id: "ratings",
+    href: siteUrl("ratings/"),
+    title: "Player Ratings",
+    eyebrow: "COMPETE & COMPARE",
+    icon: Trophy,
+    description:
+      "Glicko-2 ratings for every VGC Masters player since the 2024 season, with profiles, matchups, teams and tournament results.",
+    features: [
+      [TrendingUp, "Leaderboard & rating history"],
+      [Medal, "Records, rivals & upsets"],
+      [CalendarDays, "Tournament standings & teams"],
     ],
   },
 ];

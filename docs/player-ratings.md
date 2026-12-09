@@ -1,6 +1,6 @@
 # Player ratings: data pipeline
 
-Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1), the rating algorithm (Milestone 2), the precomputed ratings database (Milestone 3) and the statistics and static JSON API the site reads (Milestone 4). The site pages build on these.
+Glicko-2 ratings for VGC Masters players, built from every Regional, Special, International and World Championship since the 2024 season. This page covers the data layer (Milestone 1), the rating algorithm (Milestone 2), the precomputed ratings database (Milestone 3) the statistics and static JSON API the site reads (Milestone 4), and the site pages (Milestone 5, see [Site pages](#site-pages)).
 
 ## Commands
 
@@ -114,16 +114,19 @@ The site has no server, so its "API" is static JSON in `public/data/ratings/` (`
 
 | File | Holds |
 | --- | --- |
-| `manifest.json` | export schema version, the week ratings are current to, algorithm and parameters, leaderboard RD threshold, minimums, counts, and the column layout of every table below |
+| `manifest.json` | export schema version, the week ratings are current to (`asOf`: period, its start date and `periodDays`), algorithm and parameters, leaderboard RD threshold, minimums, counts, and the column layout of every table below |
 | `players.json` | every player (`columns` + `rows`): id, name, country, current rating and RD, leaderboard rank (null = provisional), percentile, peak, W–L–T, events, last tournament. The leaderboard, search and every profile's current rating come from here. |
+| `pokemon.json` | `species`: Showdown name → `[spriteid, dex number]` for every species in the data; `items`: item name → sprite number |
 | `records.json` | top 5 biggest upsets, longest win streaks, highest peaks, rising stars |
-| `tournaments.json` | every tournament, newest first, with its winner |
+| `tournaments.json` | every tournament, newest first, with its winner and the winner's rating after the event |
 | `tournaments/<id>.json` | tournament details; standings rows (placing, player, W–L–T, day 2, top cut, rating and RD at the time, rating change, expected placing, performance); biggest upset; over- and underperformer; Pokémon usage; top cut teams |
 | `players/<id>.json` | profile: summary stats, matchups, Pokémon, and every tournament (newest first) with team, RK9 team list link and each round (opponent, rating and RD at the time, expected score, rating change) |
 
-Tables are `{ columns, rows }` (or rows whose columns are in `manifest.columns`) to keep files small: profiles average 6 KB, about 2 KB gzipped. Round phase is `"S"` (swiss) or `"T"` (top cut). Team rows are `species, item, ability, nature, tera, moves`. Each file has a `people` map (`id → [name, country]`) for every player it mentions.
+Tables are `{ columns, rows }` (or rows whose columns are in `manifest.columns`) to keep files small: profiles average 6 KB, about 2 KB gzipped. Round phase is `"S"` (swiss) or `"T"` (top cut), in rounds, upsets and matchups alike. Team rows are `species, item, ability, nature, tera, moves`. Each file has a `people` map (`id → [name, country]`) for every player it mentions.
 
 Profiles only change when that player plays. Current rating, RD, rank and percentile move every week for everyone, so they're only in `players.json`.
+
+Species names in every file are Showdown names ("Ogerpon-Hearthflame", "Urshifu-Rapid-Strike"), mapped from RK9 labels ("Ogerpon (Hearthflame Mask)", "Urshifu [Rapid Strike Style]") by `scripts/ratings/lib/species.mjs` against `public/data/dex.json`. A label that does not map is kept as written and listed as a warning by `ratings:export`; fix it by extending the rules in `species.mjs`.
 
 Names that the source wrote all upper or lower case ("YUYA WAKASUGI") are shown in title case; others are kept as written.
 
@@ -140,13 +143,16 @@ All "at the time" ratings are start-of-week ratings, the ones each match was sco
 - *Rating percentile*: share of rated players with a lower current rating.
 
 **Matchups**
-- *Strongest opponent beaten*: the win against the highest-rated opponent.
-- *Biggest upset*: the win they were least expected to get (lowest expected score). *Toughest loss*: the loss they were most expected to win.
-- *Biggest rival*: among opponents met at least 3 times, the worst win %. *Best head-to-head*: the best. Ties go to more meetings, then the most recent. With a single qualifying opponent, both are that opponent.
+- *Strongest opponent beaten*: the win against the highest-rated opponent who was established at the time (RD at or under `leaderboard.maxRd`).
+- On the page, upsets and toughest losses show both ratings and the gap, opponent minus own ("1,426 vs 1,114 (−312)"). Percentages are shown as whole numbers.
+- *Biggest upset*: the win they were least expected to get (lowest expected score). *Toughest loss*: the loss they were most expected to win. Both count only matches where both players were established, as do all upsets below: a provisional rating (±200 or more) makes the expected score unreliable, so a debut win over a lucky 1,700 isn't an upset.
+- *Biggest rival*: among opponents met at least twice, the worst win %. (At 3 meetings only 11% of ranked players had one; at 2, 58% do.) *Best head-to-head*: the best. Ties go to more meetings, then the most recent. With a single qualifying opponent, both are that opponent.
 
 **Pokémon** ("brought" = on the team sheet)
 - Each species gets the events it was brought to and the player's W–L–T at those events.
 - *Favourite*: most events. *Best* / *worst*: highest / lowest win % among species brought to at least 3 events.
+- *Nemesis* / *free win*: the species on opponents' team sheets the player has the lowest / highest win % against, among those faced in at least 5 games (ties go to more games).
+- *Unexplored*: the species on the most teams across the events the player attended (events with published sheets), among those they have never brought. Shown with the number of teams it was on.
 
 **Tournament**
 - *Expected placing*: rank of the player's start-of-week rating among the event's placed, rated players (equal ratings share the average rank).
@@ -159,6 +165,20 @@ All "at the time" ratings are start-of-week ratings, the ones each match was sco
 - *Longest win streaks*: each player's longest; ties go to whoever got there first.
 - *Highest peaks*: established peaks only, so a single big weekend at high RD doesn't top the list.
 - *Rising stars*: current rating minus the rating a year (52 weeks) before the latest week. Debuts count from the starting rating. To qualify, a player needs at least `records.risingStars.minEventsInYear` rated events in that year (config; 2 by default), so one great weekend isn't enough. An RD limit wouldn't do this: one deep Worlds run takes a debut's RD from 350 to about 120.
+
+## Site pages
+
+`ratings/index.html` → `src/ratings/main.jsx`, linked from the home page. It loads `manifest`, `players`, `tournaments`, `records` and `pokemon` once, then fetches profile and tournament files on demand. Routes are hash routes so they work on GitHub Pages:
+
+| Route | Page | File |
+| --- | --- | --- |
+| `#/` | Leaderboard: search, country filter, sortable columns, provisional players behind a toggle | `Leaderboard.jsx` |
+| `#/records` | Biggest upsets, longest win streaks, highest peaks, rising stars | `Records.jsx` |
+| `#/tournaments` | Tournament list, filtered by season and event type | `Tournaments.jsx` |
+| `#/tournament/<id>` | Highlights, Pokémon usage, top cut teams, full standings | `Tournaments.jsx` |
+| `#/player/<id>` | Rating chart (±1 RD band), stats, matchups, Pokémon, event history with team sheets and rounds | `Player.jsx`, `RatingChart.jsx` |
+
+Shared pieces (flags, sprites, team sheets, PokéPaste export) are in `components.jsx`; fetching and formatting in `data.mjs`. Sprites come from Showdown and flags from flagcdn. The PokéPaste button posts the team to pokepast.es in a new tab. Styles use the site theme variables, so every theme works.
 
 ## Rating algorithm
 

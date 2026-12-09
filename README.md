@@ -2,7 +2,7 @@
 
 **Search Pokémon by what they can do, build teams for Pokémon Champions VGC, and check your team's coverage.**
 
-Cave of Origin is a static, multi-page web app: a home page links to each section, starting with the teambuilder (Pokémon explorer, set editor and team profile) at `/teambuilder/`. It has no backend, account, or API key. It runs from a bundled data snapshot generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so searching and team building are instant and need no network once the page has loaded.
+Cave of Origin is a static, multi-page web app: a home page links to each section, starting with the teambuilder (Pokémon explorer, set editor and team profile) at `/teambuilder/` and Glicko-2 player ratings for VGC Masters at `/ratings/`. It has no backend, account, or API key. It runs from a bundled data snapshot generated from [Pokémon Showdown](https://github.com/smogon/pokemon-showdown), so searching and team building are instant and need no network once the page has loaded.
 
 **Current regulation: Champions VGC Regulation M-D** (2 December 2026 – 3 March 2027)
 
@@ -101,6 +101,7 @@ Usage reports always say which sample they come from. A regulation pool only sho
 ```
 index.html              home page (welcome + section cards)
 teambuilder/index.html  teambuilder page
+ratings/index.html      player ratings page (leaderboard, records, tournaments, profiles)
 regulations.json        regulation registry (the only place regulations are defined)
 scripts/
   build-data.mjs        builds public/data/dex.json from pinned Showdown commits
@@ -113,6 +114,7 @@ src/
   home.jsx              home page; add a SECTIONS entry for each new section
   Brand.jsx             shared Kyogre logo and site name
   main.jsx              teambuilder shell; Explorer, Builder, Profile, Details and Moves screens
+  ratings/              player ratings pages; reads the JSON in public/data/ratings/
 tests/                  domain, data, API and regulation-registry tests
 docs/                   maintainer guides
 ```

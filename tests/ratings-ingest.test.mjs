@@ -453,9 +453,9 @@ test("the JSON export is complete, consistent and deterministic", async (t) => {
   assert.deepEqual(report.errors, []);
   assert.equal(JSON.stringify([...buildExport(loadDataset(file, config))]), JSON.stringify([...files]), "deterministic");
 
-  assert.equal(files.size, 4 + 2 + 40);
+  assert.equal(files.size, 5 + 2 + 40);
   const manifest = files.get("manifest.json");
-  assert.deepEqual(manifest.asOf, { period: 3, weekStart: "2023-09-25" });
+  assert.deepEqual(manifest.asOf, { period: 3, weekStart: "2023-09-25", periodDays: 7 });
   const zip = (columns, row) => Object.fromEntries(columns.map((c, i) => [c, row[i]]));
   const index = files.get("players.json").rows.map((r) => zip(manifest.columns.players, r));
   assert.ok(index.every((p) => p.rank == null), "nobody is established after two events");
@@ -482,5 +482,6 @@ test("the JSON export is complete, consistent and deterministic", async (t) => {
   assert.ok(event.overperformer.performance > 0 && event.underperformer.performance < 0);
   const records = files.get("records.json");
   assert.equal(records.winStreaks[0].playerId, p1.id);
-  assert.ok(records.upsets.length > 0);
+  assert.deepEqual(records.upsets, [], "upsets need both players established, and one event leaves everyone provisional");
+  assert.equal(event.biggestUpset, null);
 });

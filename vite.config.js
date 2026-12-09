@@ -22,6 +22,7 @@ export default defineConfig({
       input: {
         home: page("./index.html"),
         teambuilder: page("./teambuilder/index.html"),
+        ratings: page("./ratings/index.html"),
       },
     },
   },

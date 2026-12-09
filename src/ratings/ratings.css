@@ -1,0 +1,221 @@
+/* Player Ratings page. Colours come from the theme variables, plus a win green (the themes have
+   none) chosen per light/dark theme so it keeps contrast on each surface. */
+:root { --win: #1b7a3c; --win-ink: #ffffff; --row-tint: 14%; --row-tint-hover: 22%; }
+:root[data-theme="violet"], :root[data-theme="ocean"] { --win: #7fdc9e; --win-ink: #0e2a19; --row-tint: 9%; --row-tint-hover: 15%; }
+
+.ratings-main { padding-bottom: 8px; }
+.ratings-main > * + * { margin-top: 18px; }
+.ratings-main > .page-heading + * { margin-top: 0; }
+.ratings-heading h1 { flex-wrap: wrap; gap: 12px; }
+.ratings-heading h1 .flag { width: 30px; height: 22px; }
+
+.ratings-state {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 80px 20px; text-align: center; color: var(--muted);
+}
+.ratings-state strong { color: var(--ui-heading); font-size: 1.05rem; }
+
+.panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.panel-head h2 { margin-bottom: 4px; }
+.panel-head p { font-size: 0.82rem; max-width: 70ch; }
+.section-title { margin: 30px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+.section-title .muted { font: 400 0.8rem "DM Sans", sans-serif; }
+
+/* Controls */
+.leaderboard-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px; }
+.leaderboard-controls .search-input { flex: 0 1 320px; }
+.leaderboard-controls select,
+.standings-search + select { width: auto; min-width: 180px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--ui-surface); color: inherit; }
+.leaderboard-controls.compact { margin: 0; }
+.leaderboard-controls .check-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.standings-search { flex: 0 1 300px; }
+
+/* Tables */
+.ratings-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+.ratings-table th {
+  text-align: left; font-weight: 700; font-size: 0.72rem; color: var(--ui-secondary, var(--muted));
+  background: var(--ui-raised); border-block: 1px solid var(--ui-elevated, var(--border));
+  padding: 0 10px; height: 36px; white-space: nowrap;
+}
+.ratings-table th button { display: inline-flex; align-items: center; gap: 3px; font-size: inherit; color: inherit; padding: 6px 0; }
+.ratings-table th button.sorted { color: var(--lime); }
+.ratings-table td { padding: 8px 10px; border-bottom: 1px solid var(--ui-elevated, var(--border)); vertical-align: middle; }
+.ratings-table tbody tr:hover td { background: var(--ui-raised); }
+.ratings-table .num { text-align: right; white-space: nowrap; }
+.ratings-table th.num button { margin-left: auto; }
+.ratings-table.compact td { padding: 5px 10px; }
+/* Size to content rather than stretching columns across the panel. */
+.ratings-table.fit { width: auto; min-width: min(100%, 720px); }
+.ratings-table.fit td, .ratings-table.fit th { padding-inline: 14px; }
+.ratings-table tr.row-W td { background: color-mix(in srgb, var(--win) var(--row-tint), transparent); }
+.ratings-table tr.row-L td { background: color-mix(in srgb, var(--ui-danger) var(--row-tint), transparent); }
+.ratings-table tbody tr.row-W:hover td { background: color-mix(in srgb, var(--win) var(--row-tint-hover), transparent); }
+.ratings-table tbody tr.row-L:hover td { background: color-mix(in srgb, var(--ui-danger) var(--row-tint-hover), transparent); }
+.ratings-table .rank { width: 56px; font-weight: 600; color: var(--ui-heading); }
+.ratings-table .nowrap { white-space: nowrap; }
+.ratings-table .empty-row { text-align: center; color: var(--muted); padding: 28px; }
+.ratings-table .badges { white-space: nowrap; }
+.rd { color: var(--muted); font-size: 0.74rem; }
+.rating-num { font-weight: 700; color: var(--ui-heading); }
+.versus { display: inline-flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.versus-pair { font: 700 1.05rem/1.2 "Space Grotesk", sans-serif; }
+.versus-gap { font-size: 0.7rem; font-weight: 650; }
+.versus-vs { font: 500 0.75rem "DM Sans", sans-serif; opacity: 0.8; }
+.versus-win { color: var(--win); }
+.versus-loss { color: var(--ui-danger); }
+.matchup-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.matchup-head h3 { margin-bottom: 0 !important; }
+/* Card titles: small caps labels, like the stat tiles. */
+.ratings-main h3.card-label {
+  font: 650 0.72rem "DM Sans", sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 10px; padding-top: 3px;
+}
+.ratings-main h3.card-label .muted { text-transform: none; letter-spacing: 0; font-weight: 400; margin-left: 6px; }
+
+/* People and places */
+.player-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ui-heading); font-weight: 550; }
+.player-link:hover { color: var(--lime); }
+.flag { width: 20px; height: 15px; object-fit: cover; border-radius: 2px; box-shadow: 0 0 0 1px var(--border); flex: 0 0 auto; }
+.flag-none { display: inline-block; background: var(--ui-elevated); }
+.flag-text { display: inline-grid; place-items: center; font-size: 0.55rem; font-weight: 700; color: var(--muted); background: var(--ui-elevated); }
+.tag {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 0.68rem; font-weight: 600;
+  color: var(--ui-secondary); background: var(--ui-elevated); white-space: nowrap; vertical-align: middle;
+}
+.tag.accent { color: var(--ui-accent-ink); background: var(--lime); }
+.provisional-tag { font-size: 0.68rem; font-weight: 500; color: var(--muted); }
+.tier { font-size: 0.75rem; color: var(--ui-secondary); }
+.tier-worlds, .tier-international { color: var(--lime); font-weight: 600; }
+.change { font-weight: 700; }
+.change.up { color: var(--win); }
+.change.down { color: var(--ui-danger); }
+
+.result { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; }
+.result-W { color: var(--win-ink); background: var(--win); }
+.result-L { color: var(--ui-danger); background: var(--ui-danger-bg); }
+.result-T { color: var(--ui-secondary); background: var(--ui-elevated); }
+
+/* Pokémon */
+.mon { position: relative; display: inline-grid; place-items: center; width: var(--mon-size); height: var(--mon-size); flex: 0 0 auto; }
+.mon img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.mon-missing { font-size: 0.6rem; color: var(--muted); }
+.mon-item { position: absolute; right: -6px; bottom: -4px; transform: scale(0.75); transform-origin: bottom right; }
+.team-sprites { display: inline-flex; gap: 2px; }
+.mon-cell { display: inline-flex; align-items: center; gap: 8px; }
+.paste-form { display: inline; }
+
+/* Stat tiles */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.stat-tile { background: var(--ui-surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.stat-label { font-size: 0.68rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.stat-value { font: 700 1.5rem "Space Grotesk", sans-serif; color: var(--ui-heading); }
+.stat-detail { font-size: 0.75rem; color: var(--muted); }
+.rating-badge {
+  display: grid; justify-items: end; gap: 2px; padding: 14px 18px; min-width: 190px;
+  background: var(--ui-surface); border: 1px solid var(--border); border-radius: 10px;
+}
+.rating-badge strong { font: 700 2.4rem/1 "Space Grotesk", sans-serif; color: var(--ui-heading); }
+.rating-badge .tag { margin: 6px 0 0; }
+
+/* Records */
+.records-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.record-card h3 { margin-bottom: 4px; }
+.record-caption { font-size: 0.75rem; margin-bottom: 12px; }
+.record-list { list-style: none; counter-reset: rec; padding: 0; margin: 0; }
+.record-list li { counter-increment: rec; position: relative; padding: 10px 0 10px 30px; border-top: 1px solid var(--ui-elevated, var(--border)); }
+.record-list li::before { content: counter(rec); position: absolute; left: 0; top: 11px; width: 20px; text-align: center; font-weight: 700; color: var(--muted); }
+.record-main { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.record-names { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+.record-pair { flex-wrap: nowrap; align-items: flex-start; }
+.record-pair .record-names { flex: 1 1 auto; }
+.record-pair .versus { flex: 0 0 auto; padding-top: 1px; }
+.record-value { margin-left: auto; font: 700 1.05rem "Space Grotesk", sans-serif; }
+.record-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.record-meta .tag { margin: 0; }
+
+/* Tournament page */
+.highlight-grid, .matchup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.highlight h3, .matchup-card h3 { margin-bottom: 10px; font-size: 0.9rem; }
+.highlight p + p, .matchup-card p + p { margin-top: 4px; font-size: 0.78rem; }
+.tournament-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
+.usage-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.usage-bars li { display: grid; grid-template-columns: 36px minmax(90px, 150px) 1fr 52px 52px; align-items: center; gap: 8px; font-size: 0.82rem; }
+.usage-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-bar { height: 12px; }
+.usage-bar > span { display: block; height: 100%; background: var(--lime); border-radius: 0 4px 4px 0; min-width: 2px; }
+.topcut-list { list-style: none; padding: 0; margin: 0; }
+.topcut-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 0; border-top: 1px solid var(--ui-elevated, var(--border)); }
+.topcut-list .player-link { min-width: 170px; }
+.topcut-list .paste-form { margin-left: auto; }
+.topcut-list .button { min-height: 32px; padding: 5px 10px; font-size: 0.78rem; }
+.placing { width: 40px; font-weight: 700; color: var(--ui-heading); }
+
+/* Player Pokémon */
+.pokemon-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; align-items: start; }
+.pokemon-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: start; }
+.pokemon-pick { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 16px 10px; }
+.pokemon-pick strong { color: var(--ui-heading); }
+.pokemon-pick .muted { font-size: 0.75rem; }
+.show-more { margin-top: 10px; color: var(--lime); }
+
+/* Tournament history */
+.history-list { display: grid; gap: 8px; }
+.history-item { background: var(--ui-surface); border: 1px solid var(--border); border-radius: 8px; }
+.history-item.open { border-color: var(--ui-border-strong, var(--border)); }
+.history-summary {
+  width: 100%; display: grid; grid-template-columns: minmax(180px, 1.6fr) 80px 130px 70px minmax(0, 260px) 20px;
+  align-items: center; gap: 12px; padding: 10px 14px; text-align: left; font-size: 0.85rem;
+}
+.history-summary:hover { background: var(--ui-raised); }
+.history-event, .history-place { display: flex; flex-direction: column; }
+.history-event strong { color: var(--ui-heading); }
+.history-event .muted, .history-place .muted { font-size: 0.72rem; }
+.history-place strong { font-size: 1rem; color: var(--ui-heading); }
+.history-change { text-align: right; }
+.history-chevron { color: var(--muted); transition: transform 0.15s; }
+.history-item.open .history-chevron { transform: rotate(180deg); }
+.history-detail { padding: 4px 14px 16px; border-top: 1px solid var(--border); }
+.history-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 12px 0; font-size: 0.84rem; }
+.history-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+.history-actions .button { min-height: 34px; padding: 6px 12px; font-size: 0.8rem; }
+.team-sheet { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.team-sheet-mon { display: flex; gap: 8px; padding: 10px; border-radius: 8px; background: var(--ui-raised); font-size: 0.78rem; }
+.team-sheet-mon > div { display: flex; flex-direction: column; min-width: 0; }
+.team-sheet-mon strong { color: var(--ui-heading); font-size: 0.85rem; }
+.team-sheet-mon ul { margin: 4px 0 0; padding-left: 14px; }
+
+/* Rating chart: one 2px line, recessive hairline grid, crosshair + tooltip. */
+.rating-chart { position: relative; width: 100%; }
+.rating-chart svg { display: block; overflow: visible; }
+.rating-chart svg:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
+.chart-grid line { stroke: var(--ui-elevated, var(--border)); stroke-width: 1; }
+.chart-grid text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-band { fill: var(--lime); opacity: 0.12; }
+.chart-line { fill: none; stroke: var(--lime); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-dot { fill: var(--lime); stroke: var(--ui-surface); stroke-width: 2; }
+.chart-cursor line { stroke: var(--ui-border-strong, var(--muted)); stroke-width: 1; }
+.chart-cursor circle { fill: var(--lime); stroke: var(--ui-surface); stroke-width: 2; }
+.chart-tooltip {
+  position: absolute; top: 0; width: 220px; pointer-events: none; display: flex; flex-direction: column; gap: 1px;
+  padding: 8px 10px; border-radius: 8px; font-size: 0.76rem; background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong, var(--border)); box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+}
+.chart-tooltip strong { font-size: 1rem; color: var(--ui-heading); }
+
+@media (max-width: 1000px) {
+  .tournament-grid, .pokemon-layout { grid-template-columns: 1fr; }
+  .history-summary { grid-template-columns: minmax(0, 1fr) 64px 20px; grid-template-areas: "event place chev" "team team team"; }
+  .history-event { grid-area: event; }
+  .history-place { grid-area: place; }
+  .history-record, .history-change { display: none; }
+  .history-team { grid-area: team; }
+  .history-chevron { grid-area: chev; }
+}
+@media (max-width: 640px) {
+  .player-heading { flex-direction: column; align-items: stretch; }
+  .rating-badge { justify-items: start; }
+  .pokemon-picks { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .usage-bars li { grid-template-columns: 32px 1fr 44px; }
+  .usage-bars .usage-bar, .usage-bars li > .muted { display: none; }
+  .leaderboard-controls .search-input { flex-basis: 100%; }
+}

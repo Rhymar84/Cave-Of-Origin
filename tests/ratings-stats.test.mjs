@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { displayName } from "../scripts/ratings/lib/names.mjs";
-import { expectedRanks, longestStreak, matchups, performanceScore, pokemonStats } from "../scripts/ratings/lib/stats.mjs";
+import { expectedRanks, longestStreak, matchups, opposingStats, performanceScore, pokemonStats, unexplored } from "../scripts/ratings/lib/stats.mjs";
 
-const m = (result, opponentId = "x", extra = {}) => ({ result, opponentId, tournamentId: "t", round: 1, opponentRating: 1000, expected: 0.5, ...extra });
+const m = (result, opponentId = "x", extra = {}) => ({ result, opponentId, tournamentId: "t", round: 1, opponentRating: 1000, rd: 60, opponentRd: 60, expected: 0.5, ...extra });
 
 test("display names fix all-caps and all-lowercase sources and keep everything else", () => {
   assert.equal(displayName("YUYA WAKASUGI"), "Yuya Wakasugi");
@@ -36,7 +36,7 @@ test("performance favours the top: mid-field to top cut beats last to top third"
   assert.equal(performanceScore(null, 1, field), null);
 });
 
-test("matchups: rivals and head-to-heads need 3 meetings; upsets and tough losses use expected score", () => {
+test("matchups: rivals and head-to-heads need 2 meetings; upsets and tough losses use expected score", () => {
   const list = [
     m("W", "a", { opponentRating: 1400, expected: 0.3 }),
     m("W", "b", { opponentRating: 1500, expected: 0.4 }),
@@ -45,14 +45,27 @@ test("matchups: rivals and head-to-heads need 3 meetings; upsets and tough losse
     m("W", "e"), m("W", "e"), m("L", "e"),
     m("W", "f"), m("W", "f"), m("W", "f"),
     m("L", "g"), m("L", "g"),
+    m("L", "h"),
   ];
   const result = matchups(list);
   assert.equal(result.strongestBeaten.opponentId, "b");
   assert.equal(result.biggestUpset.opponentId, "a");
   assert.equal(result.toughestLoss.opponentId, "c");
-  assert.equal(result.biggestRival.opponentId, "e", "g has only 2 meetings");
+  assert.equal(result.biggestRival.opponentId, "g", "0–2 against g; h (0–1) has only 1 meeting");
   assert.equal(result.bestHeadToHead.opponentId, "f");
   assert.equal(matchups([m("W", "a")]).biggestRival, null);
+
+  // Provisional players (RD above the threshold) don't count for upsets, losses or the strongest win.
+  const strict = matchups([
+    ...list,
+    m("W", "p", { opponentRating: 1900, opponentRd: 250, expected: 0.05 }),
+    m("W", "q", { rd: 250, expected: 0.02 }),
+    m("L", "r", { opponentRd: 250, expected: 0.99 }),
+  ], 100);
+  assert.equal(strict.strongestBeaten.opponentId, "b");
+  assert.equal(strict.biggestUpset.opponentId, "a");
+  assert.equal(strict.toughestLoss.opponentId, "c");
+  assert.equal(matchups([m("W", "q", { rd: 250 })], 100).biggestUpset, null);
 });
 
 test("Pokémon: favourite by events brought; best and worst need 3 events", () => {
@@ -90,4 +103,25 @@ test("rising stars need the configured number of events in the past year", async
   const strict = records(ds(2), new Map(), new Map());
   assert.deepEqual(names(strict), ["steady"]);
   assert.deepEqual(strict.risingStars[0], { playerId: "steady", from: 1000, to: 1300, gain: 300, debut: true });
+});
+
+test("opposing Pokémon: nemesis and free win need 5 games against; unexplored skips what was brought", () => {
+  const team = (...species) => species.map((s) => ({ species: s }));
+  const games = [
+    ...Array.from({ length: 5 }, (_, i) => ({ result: i < 1 ? "W" : "L", opp: team("Smeargle", "Incineroar") })),
+    ...Array.from({ length: 6 }, () => ({ result: "W", opp: team("Floette", "Incineroar") })),
+    ...Array.from({ length: 4 }, () => ({ result: "L", opp: team("Rare") })),
+    { result: "W", opp: null },
+  ];
+  const { nemesis, freeWin } = opposingStats(games, (m) => m.opp);
+  assert.equal(nemesis.species, "Smeargle", "Rare (0–4) has too few games");
+  assert.deepEqual([nemesis.wins, nemesis.losses], [1, 4]);
+  assert.equal(freeWin.species, "Floette");
+  assert.equal(opposingStats([], () => null).nemesis, null);
+
+  const usage = (teams, ...rows) => ({ pokemon: { teams, usage: rows.map(([species, count]) => ({ species, count })) } });
+  const tournaments = new Map([["a", usage(10, ["Incineroar", 8], ["Sneasler", 5])], ["b", usage(10, ["Sneasler", 4], ["Kingambit", 6])]]);
+  const events = [{ tournamentId: "a", team: team("Incineroar") }, { tournamentId: "b", team: null }];
+  assert.deepEqual(unexplored(events, tournaments), { species: "Sneasler", teams: 9, share: 45 });
+  assert.equal(unexplored([{ tournamentId: "a", team: null }], tournaments), null, "no team sheets, nothing to compare");
 });

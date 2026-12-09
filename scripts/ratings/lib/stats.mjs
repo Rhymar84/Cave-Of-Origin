@@ -5,13 +5,19 @@
 // plain objects; export.mjs turns those into JSON files.
 import { openDatabase } from "./db.mjs";
 import { displayName } from "./names.mjs";
+import { mapItems, mapSpecies } from "./species.mjs";
 
-export const MIN_H2H_MATCHES = 3; // biggest rival / best head-to-head
+export const MIN_H2H_MATCHES = 2; // biggest rival / best head-to-head (3 left 89% of ranked players with none)
 export const MIN_POKEMON_EVENTS = 3; // best / worst Pokémon
+export const MIN_OPPOSING_MATCHES = 5; // nemesis / free win
 export const RECORDS_SIZE = 5;
 
-/** Read everything the statistics need from a built database. */
-export function loadDataset(dbFile, config) {
+/**
+ * Read everything the statistics need from a built database. With a Pokédex (public/data/dex.json
+ * national pool), RK9 species labels become Showdown names, so "Arcanine [Hisuian Form]" and
+ * "Arcanine (Hisuian Form)" count as one Pokémon, and sprite/item lookups are prepared.
+ */
+export function loadDataset(dbFile, config, { dex = null } = {}) {
   const db = openDatabase(dbFile);
   const all = (sql) => db.prepare(sql).all().map((row) => ({ ...row }));
   try {
@@ -26,16 +32,22 @@ export function loadDataset(dbFile, config) {
     for (const t of all("SELECT tournament_id, player_id, teamlist_url FROM tournament_teams")) {
       teams.set(`${t.tournament_id}|${t.player_id}`, { teamlistUrl: t.teamlist_url, pokemon: [] });
     }
-    for (const m of all("SELECT * FROM team_pokemon ORDER BY tournament_id, player_id, slot")) {
+    const monRows = all("SELECT * FROM team_pokemon ORDER BY tournament_id, player_id, slot");
+    const mapped = dex ? mapSpecies(monRows.map((m) => m.species), dex.pokemon) : null;
+    const speciesName = (label) => mapped?.species[label]?.[0] ?? label;
+    const sprites = {};
+    if (mapped) for (const [name, sprite, num] of Object.values(mapped.species)) sprites[name] = [sprite, num];
+    const items = dex ? mapItems(monRows.map((m) => m.item), dex.items) : {};
+    for (const m of monRows) {
       teams.get(`${m.tournament_id}|${m.player_id}`).pokemon.push(
-        compact({ species: m.species, item: m.item, ability: m.ability, nature: m.nature, tera: m.tera_type, moves: JSON.parse(m.moves) }),
+        compact({ species: speciesName(m.species), item: m.item, ability: m.ability, nature: m.nature, tera: m.tera_type, moves: JSON.parse(m.moves) }),
       );
     }
     const byOrder = (a, b) => order.get(a.tournament_id) - order.get(b.tournament_id);
     results.sort((a, b) => byOrder(a, b) || (a.placing ?? 1e9) - (b.placing ?? 1e9) || a.player_id.localeCompare(b.player_id));
     history.sort((a, b) => byOrder(a, b) || a.player_id.localeCompare(b.player_id));
     matches.sort((a, b) => byOrder(a, b) || a.round - b.round || a.id - b.id);
-    return { config, meta, tournaments, order, players, results, history, matches, teams };
+    return { config, meta, tournaments, order, players, results, history, matches, teams, sprites, items, unmatchedSpecies: mapped?.unmatched ?? [] };
   } finally {
     db.close();
   }
@@ -181,7 +193,8 @@ export function tournamentStats(ds, byPlayerMatches) {
     const over = best(withPerf, (a, b) => b.performance - a.performance || a.placing - b.placing);
     const under = best(withPerf, (a, b) => a.performance - b.performance || a.placing - b.placing);
 
-    const decided = (matchesBy.get(t.id) ?? []).filter((m) => m.winner_id != null);
+    const maxRd = ds.config.leaderboard?.maxRd ?? Infinity;
+    const decided = (matchesBy.get(t.id) ?? []).filter((m) => m.winner_id != null && establishedMatch(m, maxRd));
     const upset = best(decided.map(upsetOf), (a, b) => a.expected - b.expected || a.round - b.round);
 
     out.set(t.id, {
@@ -195,6 +208,15 @@ export function tournamentStats(ds, byPlayerMatches) {
     });
   }
   return out;
+}
+
+/**
+ * Both players were established (RD at or under the leaderboard threshold) going into the match.
+ * Upsets only count between established players: a provisional rating is mostly guesswork, so
+ * "beat a 1,694" means little when that 1,694 is ±200.
+ */
+export function establishedMatch(m, maxRd) {
+  return m.p1_rd <= maxRd && m.p2_rd <= maxRd;
 }
 
 /** A decided match from the winner's side. */
@@ -316,23 +338,34 @@ export function playerStats(ds, byPlayerMatches, tournaments) {
         longestLossStreak: longestStreak(matches, "L"),
         peak: peakRow && { rating: peakRow.rating, tournamentId: peakRow.tournament_id, provisional: !established.length },
       },
-      matchups: matchups(matches),
-      pokemon: pokemonStats(events),
+      matchups: matchups(matches, maxRd),
+      pokemon: {
+        ...pokemonStats(events),
+        ...opposingStats(matches, (m) => ds.teams.get(`${m.tournamentId}|${m.opponentId}`)?.pokemon),
+        unexplored: unexplored(events, tournaments),
+      },
       events,
     });
   }
   return out;
 }
 
-/** Strongest opponent beaten, biggest upset, toughest loss, rival and best head-to-head. */
-export function matchups(matches) {
+/**
+ * Strongest opponent beaten, biggest upset, toughest loss, rival and best head-to-head.
+ * The strongest opponent must have been established at the time; upsets and losses need both
+ * players established (see establishedMatch).
+ */
+export function matchups(matches, maxRd = Infinity) {
   const pick = (list, cmp) => list.reduce((a, m) => (!a || cmp(m, a) < 0 ? m : a), null);
+  const oppEstablished = (m) => m.opponentRd <= maxRd;
+  const bothEstablished = (m) => oppEstablished(m) && m.rd <= maxRd;
   const wins = matches.filter((m) => m.result === "W");
   const losses = matches.filter((m) => m.result === "L");
   const entry = (m) => m && {
     opponentId: m.opponentId,
     tournamentId: m.tournamentId,
     round: m.round,
+    phase: m.phase,
     opponentRating: m.opponentRating,
     opponentRd: m.opponentRd,
     rating: m.rating,
@@ -355,9 +388,9 @@ export function matchups(matches) {
   const h2hEntry = (r) => r == null ? null : { opponentId: r.opponentId, wins: r.wins, losses: r.losses, ties: r.ties, winPct: pct(r.wins + 0.5 * r.ties, r.played) };
 
   return {
-    strongestBeaten: entry(pick(wins, (a, b) => b.opponentRating - a.opponentRating)),
-    biggestUpset: entry(pick(wins, (a, b) => a.expected - b.expected)),
-    toughestLoss: entry(pick(losses, (a, b) => b.expected - a.expected)),
+    strongestBeaten: entry(pick(wins.filter(oppEstablished), (a, b) => b.opponentRating - a.opponentRating)),
+    biggestUpset: entry(pick(wins.filter(bothEstablished), (a, b) => a.expected - b.expected)),
+    toughestLoss: entry(pick(losses.filter(bothEstablished), (a, b) => b.expected - a.expected)),
     biggestRival: h2hEntry([...qualified].sort(order(1))[0]),
     bestHeadToHead: h2hEntry([...qualified].sort(order(-1))[0]),
   };
@@ -389,6 +422,51 @@ export function pokemonStats(events) {
     worst: [...eligible].sort(byWin(1))[0]?.species ?? null,
     table,
   };
+}
+
+/**
+ * Record against each species on opponents' team sheets. Nemesis: the lowest win %, free win: the
+ * highest, among species faced in at least MIN_OPPOSING_MATCHES games. Ties go to more games.
+ */
+export function opposingStats(matches, teamOf) {
+  const by = new Map();
+  for (const m of matches) {
+    const team = teamOf(m);
+    if (!team) continue;
+    for (const species of new Set(team.map((p) => p.species))) {
+      const s = by.get(species) ?? { species, wins: 0, losses: 0, ties: 0 };
+      s[{ W: "wins", L: "losses", T: "ties" }[m.result]]++;
+      by.set(species, s);
+    }
+  }
+  const eligible = [...by.values()]
+    .map((s) => ({ ...s, played: s.wins + s.losses + s.ties }))
+    .filter((s) => s.played >= MIN_OPPOSING_MATCHES)
+    .map((s) => ({ ...s, winPct: pct(s.wins + 0.5 * s.ties, s.played) }));
+  const order = (dir) => (a, b) => dir * (a.winPct - b.winPct) || b.played - a.played || a.species.localeCompare(b.species);
+  const entry = (s) => s ? { species: s.species, wins: s.wins, losses: s.losses, ties: s.ties, winPct: s.winPct } : null;
+  return { nemesis: entry([...eligible].sort(order(1))[0]), freeWin: entry([...eligible].sort(order(-1))[0]) };
+}
+
+/**
+ * The species most used across the fields of this player's events (those with team sheets) that
+ * they have never brought. Share = teams it was on / teams known, over those events.
+ */
+export function unexplored(events, tournaments) {
+  const mine = new Set(events.flatMap((e) => (e.team ?? []).map((p) => p.species)));
+  if (!mine.size) return null;
+  const counts = new Map();
+  let teams = 0;
+  for (const e of events) {
+    const usage = tournaments.get(e.tournamentId)?.pokemon;
+    if (!usage?.teams) continue;
+    teams += usage.teams;
+    for (const u of usage.usage) counts.set(u.species, (counts.get(u.species) ?? 0) + u.count);
+  }
+  const top = [...counts.entries()]
+    .filter(([species]) => !mine.has(species))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+  return top ? { species: top[0], teams: top[1], share: pct(top[1], teams) } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -437,8 +515,9 @@ export function playerIndex(ds, stats) {
 /** Records: biggest upsets, longest win streaks, highest peaks, rising stars. */
 export function records(ds, stats, byPlayerMatches) {
   const size = RECORDS_SIZE;
+  const maxRd = ds.config.leaderboard?.maxRd ?? Infinity;
   const upsets = ds.matches
-    .filter((m) => m.winner_id != null)
+    .filter((m) => m.winner_id != null && establishedMatch(m, maxRd))
     .map(upsetOf)
     .sort((a, b) => a.expected - b.expected || ds.order.get(a.tournamentId) - ds.order.get(b.tournamentId) || a.round - b.round)
     .slice(0, size);

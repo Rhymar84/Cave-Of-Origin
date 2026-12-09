@@ -14,15 +14,16 @@
 //   tournaments.json           every tournament, newest first
 //   tournaments/<id>.json      standings with ratings at the time, upsets, performance, Pokémon
 //   players/<id>.json          profile: stats, matchups, Pokémon, tournament history with rounds
+//   pokemon.json               Showdown sprite ID and dex number per species; item sprite indexes
 //
 // Profiles hold only what changes when that player plays. Current rating, RD, rank and
 // percentile (which move every week for everyone) are only in players.json.
 import fs from "node:fs";
 import path from "node:path";
-import { BUILD_DIR, DB_FILE, EXPORT_DIR, isMain, loadConfig, writeFileAtomic } from "./lib/paths.mjs";
+import { BUILD_DIR, DB_FILE, EXPORT_DIR, ROOT, isMain, loadConfig, readJson, writeFileAtomic } from "./lib/paths.mjs";
 import { createReport, renderReport } from "./lib/report.mjs";
 import {
-  MIN_H2H_MATCHES, MIN_POKEMON_EVENTS, loadDataset, playerIndex, playerMatches, playerStats, r1, r2, r3, records, tournamentStats,
+  MIN_H2H_MATCHES, MIN_OPPOSING_MATCHES, MIN_POKEMON_EVENTS, loadDataset, playerIndex, playerMatches, playerStats, r1, r2, r3, records, tournamentStats,
 } from "./lib/stats.mjs";
 
 export const EXPORT_SCHEMA = 1;
@@ -61,8 +62,9 @@ export function buildExport(ds) {
     attendance: t.attendance, rounds: t.rounds, day1Rounds: t.day1_rounds, swissRounds: t.swiss_rounds,
     topCutSize: t.top_cut_size, period: t.rating_period, rk9Id: t.rk9_id,
   });
+  const phase = (p) => (p === "top_cut" ? "T" : "S");
   const upset = (u) => u && {
-    tournamentId: u.tournamentId, round: u.round, phase: u.phase, winnerId: u.winnerId, loserId: u.loserId,
+    tournamentId: u.tournamentId, round: u.round, phase: phase(u.phase), winnerId: u.winnerId, loserId: u.loserId,
     winnerRating: r1(u.winnerRating), winnerRd: r1(u.winnerRd), loserRating: r1(u.loserRating), loserRd: r1(u.loserRd),
     expected: r3(u.expected), winnerChange: r2(u.winnerChange),
   };
@@ -83,7 +85,8 @@ export function buildExport(ds) {
   for (const t of [...ds.tournaments].reverse()) {
     const s = tournaments.get(t.id);
     const winner = s.standings.find((x) => x.placing === 1);
-    list.push({ ...tournamentInfo(t), players: s.standings.length, winnerId: winner?.playerId ?? null });
+    const winnerRating = winner?.ratingBefore != null ? r1(winner.ratingBefore + winner.change) : null;
+    list.push({ ...tournamentInfo(t), players: s.standings.length, winnerId: winner?.playerId ?? null, winnerRating });
     const topCutTeams = {};
     for (const x of s.standings.filter((x) => x.topCut)) {
       const team = ds.teams.get(`${t.id}|${x.playerId}`);
@@ -109,7 +112,7 @@ export function buildExport(ds) {
   for (const [id, p] of ds.players) {
     const s = stats.get(id);
     const m = s.matchups;
-    const meeting = (x) => x && { ...x, opponentRating: r1(x.opponentRating), opponentRd: r1(x.opponentRd), rating: r1(x.rating), expected: r3(x.expected), change: r2(x.change) };
+    const meeting = (x) => x && { ...x, phase: phase(x.phase), opponentRating: r1(x.opponentRating), opponentRd: r1(x.opponentRd), rating: r1(x.rating), expected: r3(x.expected), change: r2(x.change) };
     const streak = (x) => x && { length: x.length, from: x.from, to: x.to, ongoing: x.ongoing };
     files.set(`players/${id}.json`, {
       id,
@@ -133,6 +136,9 @@ export function buildExport(ds) {
         favourite: s.pokemon.favourite,
         best: s.pokemon.best,
         worst: s.pokemon.worst,
+        nemesis: s.pokemon.nemesis,
+        freeWin: s.pokemon.freeWin,
+        unexplored: s.pokemon.unexplored,
         rows: s.pokemon.table.map((x) => [x.species, x.events, x.wins, x.losses, x.ties, x.winPct]),
       },
       // Newest first, as the profile shows them. Rows of COLUMNS.events; team and rounds are
@@ -141,7 +147,7 @@ export function buildExport(ds) {
         e.tournamentId, e.placing, e.wins, e.losses, e.ties, e.day2, e.topCut, e.topCutSeed, e.droppedAfter,
         r1(e.ratingBefore), r1(e.rdBefore), r1(e.rating), r1(e.rd), r2(e.change), r1(e.expectedPlacing), r2(e.performance),
         teamRows(e.team), e.teamlistUrl,
-        e.rounds.map((x) => [x.round, x.phase === "top_cut" ? "T" : "S", x.opponentId, x.result, r1(x.opponentRating), r1(x.opponentRd), r3(x.expected), r2(x.change)]),
+        e.rounds.map((x) => [x.round, phase(x.phase), x.opponentId, x.result, r1(x.opponentRating), r1(x.opponentRd), r3(x.expected), r2(x.change)]),
       ]),
       people: people([
         ...s.events.flatMap((e) => e.rounds.map((x) => x.opponentId)),
@@ -165,15 +171,19 @@ export function buildExport(ds) {
     ]),
   });
 
+  // pokemon.json: species names are Showdown names (see lib/species.mjs).
+  files.set("pokemon.json", { species: ds.sprites ?? {}, items: ds.items ?? {} });
+
   // manifest.json
   files.set("manifest.json", {
     schema: EXPORT_SCHEMA,
-    asOf: { period: latestPeriod, weekStart: ds.meta.latest_period_start },
+    asOf: { period: latestPeriod, weekStart: ds.meta.latest_period_start, periodDays: ds.config.rating.periodDays },
     algorithm: { id: ds.meta.algorithm, params: JSON.parse(ds.meta.algorithm_params) },
     leaderboard: { maxRd: ds.config.leaderboard?.maxRd ?? null },
     minimums: {
       headToHeadMatches: MIN_H2H_MATCHES,
       pokemonEvents: MIN_POKEMON_EVENTS,
+      opposingMatches: MIN_OPPOSING_MATCHES,
       risingStarEventsInYear: Math.max(1, ds.config.records?.risingStars?.minEventsInYear ?? 1),
     },
     counts: {
@@ -257,14 +267,47 @@ export function writeExport(files, dir) {
 export function swapDirectory(staged, target) {
   const old = `${target}.old`;
   fs.rmSync(old, { recursive: true, force: true });
-  if (fs.existsSync(target)) fs.renameSync(target, old);
+  if (fs.existsSync(target)) {
+    try {
+      fs.renameSync(target, old);
+    } catch (error) {
+      // Windows won't rename a folder something is watching (a running Vite dev server). Update it
+      // in place instead: not atomic, but the files are complete before any is copied over.
+      if (error.code !== "EPERM" && error.code !== "EBUSY") throw error;
+      syncDirectory(staged, target);
+      fs.rmSync(staged, { recursive: true, force: true });
+      return;
+    }
+  }
   fs.renameSync(staged, target);
   fs.rmSync(old, { recursive: true, force: true });
 }
 
+/** Make target's files match source's: copy changed files, delete ones source doesn't have. */
+function syncDirectory(source, target) {
+  const list = (dir) => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile())
+    .map((d) => path.relative(dir, path.join(d.parentPath, d.name)));
+  const wanted = new Set(list(source));
+  for (const rel of list(target)) if (!wanted.has(rel)) fs.rmSync(path.join(target, rel));
+  for (const rel of wanted) {
+    const from = path.join(source, rel);
+    const to = path.join(target, rel);
+    const next = fs.readFileSync(from);
+    if (fs.existsSync(to) && next.equals(fs.readFileSync(to))) continue;
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, next);
+  }
+}
+
 /** Database -> staged export directory, checked. Returns the staged path, or null on errors. */
 export function stageExport({ dbFile, config, report, log = console.log }) {
-  const files = buildExport(loadDataset(dbFile, config));
+  const dex = readJson(path.join(ROOT, "public/data/dex.json")).pools.national;
+  const ds = loadDataset(dbFile, config, { dex });
+  if (ds.unmatchedSpecies.length) {
+    report.warn("export", `${ds.unmatchedSpecies.length} species name(s) match no Pokédex entry (shown as written, no sprite)`, ds.unmatchedSpecies);
+  }
+  const files = buildExport(ds);
   checkExport(files, report);
   if (!report.ok) return null;
   const staged = `${EXPORT_DIR}.staged`;
