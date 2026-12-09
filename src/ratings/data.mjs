@@ -2,14 +2,28 @@
 import { useEffect, useState } from "react";
 import { siteUrl } from "../paths.mjs";
 
-const cache = new Map();
+const cache = new Map(); // file -> Promise
+const loaded = new Map(); // file -> parsed JSON, once it has arrived
+const combined = new Map(); // useFiles key -> array of loaded files
+
+/** Seed a file's contents (the page smoke tests render with real data this way). */
+export function preload(file, value) {
+  loaded.set(file, value);
+  cache.set(file, Promise.resolve(value));
+}
 
 /** Fetch one export file once per page load. */
 export function load(file) {
   if (!cache.has(file)) {
     const request = fetch(siteUrl(`data/ratings/${file}`)).then((r) => {
       if (!r.ok) throw new Error(r.status === 404 ? "not-found" : `HTTP ${r.status}`);
+      // GitHub Pages answers a missing file with 404, but dev and preview servers fall back to
+      // index.html with a 200. Either way the player or tournament doesn't exist.
+      if ((r.headers.get("content-type") ?? "").includes("text/html")) throw new Error("not-found");
       return r.json();
+    }).then((value) => {
+      loaded.set(file, value);
+      return value;
     });
     request.catch(() => cache.delete(file)); // allow a retry after a failure
     cache.set(file, request);
@@ -24,14 +38,22 @@ export function useFiles(...files) {
   useEffect(() => {
     let live = true;
     Promise.all(files.map(load)).then(
-      (data) => live && setState({ key, data, error: null }),
+      (data) => {
+        if (!combined.has(key)) combined.set(key, data);
+        if (live) setState({ key, data: combined.get(key), error: null });
+      },
       (error) => live && setState({ key, data: null, error }),
     );
     return () => {
       live = false;
     };
   }, [key]);
-  return state.key === key ? state : { key, data: null, error: null };
+  if (state.key === key) return state;
+  // Already loaded (a page visited before, or preloaded): no loading flash.
+  if (!files.every((f) => loaded.has(f))) return { key, data: null, error: null };
+  // One array per key, so memos that depend on `data` don't rerun every render.
+  if (!combined.has(key)) combined.set(key, files.map((f) => loaded.get(f)));
+  return { key, data: combined.get(key), error: null };
 }
 
 /** Columnar rows -> objects. */

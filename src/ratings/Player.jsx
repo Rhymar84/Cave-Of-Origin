@@ -13,14 +13,16 @@ export function PlayerPage({ id, manifest, index, tournaments }) {
   return <Profile profile={data[0]} current={index.get(id)} manifest={manifest} tournaments={tournaments} />;
 }
 
+/** A profile's event rows (newest first) as objects, with rounds and tournament info. */
+export function profileEvents(profile, manifest, tournaments) {
+  return profile.events.map((row) => {
+    const e = zip(manifest.columns.events, row);
+    return { ...e, rounds: e.rounds.map((r) => zip(manifest.columns.rounds, r)), info: tournaments.get(e.tournamentId) };
+  });
+}
+
 function Profile({ profile, current, manifest, tournaments }) {
-  const events = useMemo(
-    () => profile.events.map((row) => {
-      const e = zip(manifest.columns.events, row);
-      return { ...e, rounds: e.rounds.map((r) => zip(manifest.columns.rounds, r)), info: tournaments.get(e.tournamentId) };
-    }),
-    [profile, manifest, tournaments],
-  );
+  const events = useMemo(() => profileEvents(profile, manifest, tournaments), [profile, manifest, tournaments]);
   const s = profile.summary;
   const people = profile.people;
   const maxRd = manifest.leaderboard.maxRd;
@@ -202,8 +204,8 @@ function PokemonSection({ pokemon, manifest }) {
   );
 }
 
-function EventRow({ e, profile }) {
-  const [open, setOpen] = useState(false);
+export function EventRow({ e, profile, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   const t = e.info;
   const panel = `event-${e.tournamentId}`;
   return (

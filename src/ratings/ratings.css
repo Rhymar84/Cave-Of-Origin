@@ -1,7 +1,14 @@
 /* Player Ratings page. Colours come from the theme variables, plus a win green (the themes have
    none) chosen per light/dark theme so it keeps contrast on each surface. */
 :root { --win: #1b7a3c; --win-ink: #ffffff; --row-tint: 14%; --row-tint-hover: 22%; }
-:root[data-theme="violet"], :root[data-theme="ocean"] { --win: #7fdc9e; --win-ink: #0e2a19; --row-tint: 9%; --row-tint-hover: 15%; }
+/* Midnight is the original stylesheet and defines no --ui-* variables; give it the values its
+   own fallbacks in styles.css use. */
+:root[data-theme="classic"] {
+  --ui-surface: #141a24; --ui-raised: #1b2230; --ui-elevated: #2b3444; --ui-border-strong: #465369;
+  --ui-heading: #e8eaf0; --ui-secondary: #9ba6b9; --ui-accent-ink: #16210a;
+  --ui-danger: #ee9d8f; --ui-danger-bg: #482d38;
+}
+:root[data-theme="classic"], :root[data-theme="violet"], :root[data-theme="ocean"] { --win: #7fdc9e; --win-ink: #0e2a19; --row-tint: 9%; --row-tint-hover: 15%; }
 
 .ratings-main { padding-bottom: 8px; }
 .ratings-main > * + * { margin-top: 18px; }

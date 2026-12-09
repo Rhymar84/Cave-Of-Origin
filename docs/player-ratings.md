@@ -178,7 +178,7 @@ All "at the time" ratings are start-of-week ratings, the ones each match was sco
 | `#/tournament/<id>` | Highlights, Pokémon usage, top cut teams, full standings | `Tournaments.jsx` |
 | `#/player/<id>` | Rating chart (±1 RD band), stats, matchups, Pokémon, event history with team sheets and rounds | `Player.jsx`, `RatingChart.jsx` |
 
-Shared pieces (flags, sprites, team sheets, PokéPaste export) are in `components.jsx`; fetching and formatting in `data.mjs`. Sprites come from Showdown and flags from flagcdn. The PokéPaste button posts the team to pokepast.es in a new tab. Styles use the site theme variables, so every theme works.
+The app shell and routing are in `App.jsx` (`main.jsx` only mounts it). Shared pieces (flags, sprites, team sheets, PokéPaste export) are in `components.jsx`; fetching and formatting in `data.mjs`. Sprites come from Showdown and flags from flagcdn. The PokéPaste button posts the team to pokepast.es in a new tab. Styles use the site theme variables, so every theme works.
 
 ## Rating algorithm
 
@@ -208,8 +208,52 @@ Ratings use **Glicko-2** ([Glickman's paper](http://www.glicko.net/glicko/glicko
 
 ## Adding a new event
 
+After a Regional, Special Event, International or Worlds has finished (top cut included) and pokedata.ovh has its final standings, usually a day or two later:
+
+1. **Start from an up-to-date master.**
+   ```sh
+   git switch master
+   git pull
+   ```
+2. **Update.** This finds new events, downloads them, validates everything, re-rates from scratch and rebuilds the JSON export. It takes about 30 seconds.
+   ```sh
+   npm run ratings:update
+   ```
+   A good run ends like this (numbers will differ):
+   ```
+   events.json: 117 events (1 new, 0 switched to a newer feed)
+   + 2027-charlotte-regional: 1023 players
+   Export staged: 18910 files, 115.2 MB
+   Committed 116 events, 239,871 matches, 18,790 players. 412 warning(s); report: data/ratings/build/validation.md
+   Update complete: 1 new or changed event snapshot(s).
+   ```
+   `0 new` means pokedata.ovh doesn't list the event yet: try again later.
+3. **If validation failed**, nothing was changed. Open `data/ratings/build/validation.md` and read the **Errors** section (warnings never block). Usually it's one of:
+   - *ambiguous player*: two people share a name and nothing tells them apart. Add an `assign` rule to `overrides.json` (see [Player identity](#player-identity)).
+   - *a download failed or the data is incomplete*: run it again later, or set `"include": false` on that event in `events.json` to skip it for now.
+
+   Then run step 2 again.
+4. **Check it** (optional). `npm run dev`, open http://127.0.0.1:5173/ratings/ and look at the new event under Tournaments.
+5. **Test.**
+   ```sh
+   npm test
+   ```
+6. **Commit and push.**
+   ```sh
+   git add data/ratings
+   git commit -m "Ratings: add <event name>"
+   git push
+   ```
+   The commit holds `events.json`, the new `raw/<event>.json.gz`, `players.json` and any `overrides.json` changes. The JSON export isn't committed: the GitHub Pages workflow rebuilds it, runs the tests and deploys, in about 3 minutes. Watch it under the repository's **Actions** tab. If it fails there, the live site keeps the previous version.
+
+If results for an event are corrected after you've added it, re-download that one event and commit the same way:
+
 ```sh
-npm run ratings:update
+npm run ratings:update -- --event 2027-charlotte-regional
 ```
 
-Read `data/ratings/build/validation.md`. If it failed, settle the errors in `overrides.json` or `events.json` (or set `include: false` on an event that can't be downloaded yet) and run it again. Then commit `data/ratings/`.
+To try an update without changing anything, add `-- --dry-run`.
+
+## Tests
+
+`npm test` covers the rating engine, ingestion and identity, statistics and the export (synthetic data). `tests/ratings-pages.test.mjs` renders the site's pages on the server against the real export: the three tabs, every tournament, and about 420 player profiles with every event row expanded. It is skipped if the export hasn't been built (`npm run ratings:rebuild`); the Pages workflow always builds it first.

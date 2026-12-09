@@ -20,10 +20,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm test
       # Player ratings: rebuild the database and JSON export from the committed snapshots
-      # (no network; fails the deploy if validation does).
+      # (no network; fails the deploy if validation does). Before the tests, so the page smoke
+      # tests run against the real export.
       - run: npm run ratings:rebuild
+      - run: npm test
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
