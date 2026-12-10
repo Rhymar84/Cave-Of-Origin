@@ -11,10 +11,12 @@ import {
   ExternalLink,
   X,
   Trash2,
+  Lightbulb,
 } from "lucide-react";
 import { Explorer, blankFilters } from "./Explorer.jsx";
 import { Builder } from "./Builder.jsx";
 import { Profile } from "./Profile.jsx";
+import { Suggestions, blankSuggestFilters } from "./Suggestions.jsx";
 import { Details } from "./Details.jsx";
 import { Moves } from "./Moves.jsx";
 import { ThemeSelector } from "./ThemeSelector.jsx";
@@ -80,7 +82,8 @@ function App({ data }) {
     [active, setActive] = useState(saved.active),
     [view, setView] = useState("explore");
   const [filters, setFilters] = useState(blankFilters),
-    [sort, setSort] = useState({ key: "num", direction: "asc" });
+    [sort, setSort] = useState({ key: "num", direction: "asc" }),
+    [suggestFilters, setSuggestFilters] = useState(blankSuggestFilters);
   const [activeMember, setActiveMember] = useState(""),
     [removeMember, setRemoveMember] = useState(""),
     [detail, setDetail] = useState(null),
@@ -133,12 +136,28 @@ function App({ data }) {
     setActiveMember(member.uid);
     notify(`${p.name} added to ${team.name}.`);
   }
+  // Suggested sets: [{ p, set: { ability, item, moves } }], added in order while slots remain.
+  function addSets(list) {
+    const room = 6 - team.members.length;
+    if (room <= 0) return notify("Your team already has six Pokémon.");
+    const added = list.slice(0, room).map(({ p, set }) => ({ ...makeSet(p), ...set }));
+    updateTeam((t) => ({ ...t, members: [...t.members, ...added] }));
+    notify(`${list.slice(0, room).map(({ p }) => p.name).join(", ")} added to ${team.name}.`);
+  }
+  function swapSet(uid, { p, set }) {
+    const old = team.members.find((m) => m.uid === uid);
+    const name = allPokemon.find((x) => x.id === old?.species)?.name || "A Pokémon";
+    const member = { ...makeSet(p), ...set };
+    updateTeam((t) => ({ ...t, members: t.members.map((m) => (m.uid === uid ? member : m)) }));
+    notify(`${p.name} replaced ${name} in ${team.name}.`);
+  }
   function changeFormat(id) {
     updateTeam((t) => ({
       ...t,
       format: id,
     }));
     setFilters(blankFilters());
+    setSuggestFilters(blankSuggestFilters());
     setDetail(null);
     setMovePicker(null);
     if (team.members.length)
@@ -186,6 +205,7 @@ function App({ data }) {
             ["explore", "Pokémon explorer", Search],
             ["builder", "Teambuilder", Users],
             ["profile", "Team profile", Shield],
+            ["suggest", "Suggestions", Lightbulb],
           ].map(([id, label, Icon]) => (
             <button
               key={id}
@@ -223,14 +243,18 @@ function App({ data }) {
                 ? "FIND YOUR NEXT TEAMMATE"
                 : view === "builder"
                   ? "SIX SLOTS. ENDLESS POSSIBILITIES."
-                  : "KNOW YOUR MATCHUPS"}
+                  : view === "suggest"
+                    ? "FIND THE MISSING PIECE"
+                    : "KNOW YOUR MATCHUPS"}
             </div>
             <h1>
               {view === "explore"
                 ? "Pokémon explorer"
                 : view === "builder"
                   ? "Teambuilder"
-                  : "Team profile"}
+                  : view === "suggest"
+                    ? "Suggestions"
+                    : "Team profile"}
               <span className="beta-label">
                 {view === "explore"
                   ? "ADVANCED SEARCH"
@@ -244,7 +268,9 @@ function App({ data }) {
                 ? "Find the right Pokémon. Build something great."
                 : view === "builder"
                   ? "Fine-tune every detail of your team."
-                  : `${team.name} · Defensive and offensive coverage, speed tiers, threats, and walls.`}
+                  : view === "suggest"
+                    ? `${team.name} · ${team.members.length < 6 ? "Pokémon to fill your empty slots" : "Swaps for your full team"}, from your profile and tournament teams.`
+                    : `${team.name} · Defensive and offensive coverage, speed tiers, threats, and walls.`}
             </p>
           </div>
           <div className="format-control">
@@ -305,6 +331,18 @@ function App({ data }) {
               onInspect={setDetail}
               onRemove={setRemoveMember}
               notify={notify}
+            />
+          ) : view === "suggest" ? (
+            <Suggestions
+              team={team}
+              pool={pool}
+              types={data.types}
+              format={format}
+              filters={suggestFilters}
+              setFilters={setSuggestFilters}
+              onInspect={setDetail}
+              onAdd={addSets}
+              onSwap={swapSet}
             />
           ) : (
             <Profile

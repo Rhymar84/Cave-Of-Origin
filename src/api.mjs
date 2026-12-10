@@ -227,3 +227,14 @@ export async function loadUsage(pokemon, format) {
     pending.delete(key);
   }
 }
+
+// Tournament teammate pairings from the Player Ratings export (built with the site). A missing
+// file (ratings not built) just leaves pairings out of the suggestions.
+let teammates = null;
+export function loadTeammates() {
+  teammates ??= getJSON(siteUrl("data/ratings/teammates.json")).catch((error) => {
+    teammates = null;
+    throw error;
+  });
+  return teammates;
+}

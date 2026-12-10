@@ -453,7 +453,7 @@ test("the JSON export is complete, consistent and deterministic", async (t) => {
   assert.deepEqual(report.errors, []);
   assert.equal(JSON.stringify([...buildExport(loadDataset(file, config))]), JSON.stringify([...files]), "deterministic");
 
-  assert.equal(files.size, 5 + 2 + 40);
+  assert.equal(files.size, 6 + 2 + 40);
   const manifest = files.get("manifest.json");
   assert.deepEqual(manifest.asOf, { period: 3, weekStart: "2023-09-25", periodDays: 7 });
   const zip = (columns, row) => Object.fromEntries(columns.map((c, i) => [c, row[i]]));

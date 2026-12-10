@@ -548,7 +548,7 @@ export const WALL_ABILITY_VARIANT = 20;
 
 // Abilities to test a Pokémon with: its most-used ability plus alternates at
 // >= 20% usage. Without usage data, every ability it can have.
-function wallAbilities(p, entry) {
+export function wallAbilities(p, entry) {
   const legal = [...new Set(p.abilities.filter(Boolean))];
   const used = (entry?.abilities || []).filter((a) => legal.includes(a.name));
   if (used.length)

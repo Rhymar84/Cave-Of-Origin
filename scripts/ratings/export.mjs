@@ -15,6 +15,7 @@
 //   tournaments/<id>.json      standings with ratings at the time, upsets, performance, Pokémon
 //   players/<id>.json          profile: stats, matchups, Pokémon, tournament history with rounds
 //   pokemon.json               Showdown sprite ID and dex number per species; item sprite indexes
+//   teammates.json             species pairings on team sheets, per Champions regulation
 //
 // Profiles hold only what changes when that player plays. Current rating, RD, rank and
 // percentile (which move every week for everyone) are only in players.json.
@@ -25,6 +26,7 @@ import { createReport, renderReport } from "./lib/report.mjs";
 import {
   MIN_H2H_MATCHES, MIN_OPPOSING_MATCHES, MIN_POKEMON_EVENTS, loadDataset, playerIndex, playerMatches, playerStats, r1, r2, r3, records, tournamentStats,
 } from "./lib/stats.mjs";
+import { megaStones, teammateStats } from "./lib/teammates.mjs";
 
 export const EXPORT_SCHEMA = 1;
 
@@ -42,8 +44,11 @@ const COLUMNS = {
 /** A team as rows of COLUMNS.team. */
 const teamRows = (team) => team && team.map((p) => [p.species, p.item ?? null, p.ability ?? null, p.nature ?? null, p.tera ?? null, p.moves ?? []]);
 
-/** Build every file in memory: Map(relative path -> value). */
-export function buildExport(ds) {
+/**
+ * Build every file in memory: Map(relative path -> value). regulations (regulations.json
+ * windows) and dexItems (for Mega Stones) feed teammates.json; without them it is empty.
+ */
+export function buildExport(ds, { regulations = [], dexItems = [] } = {}) {
   const byPlayer = playerMatches(ds);
   const tournaments = tournamentStats(ds, byPlayer);
   const stats = playerStats(ds, byPlayer, tournaments);
@@ -173,6 +178,9 @@ export function buildExport(ds) {
 
   // pokemon.json: species names are Showdown names (see lib/species.mjs).
   files.set("pokemon.json", { species: ds.sprites ?? {}, items: ds.items ?? {} });
+
+  // teammates.json: read by the teambuilder's Suggestions tab.
+  files.set("teammates.json", teammateStats(ds, regulations, megaStones(dexItems)));
 
   // manifest.json
   files.set("manifest.json", {
@@ -307,7 +315,8 @@ export function stageExport({ dbFile, config, report, log = console.log }) {
   if (ds.unmatchedSpecies.length) {
     report.warn("export", `${ds.unmatchedSpecies.length} species name(s) match no Pokédex entry (shown as written, no sprite)`, ds.unmatchedSpecies);
   }
-  const files = buildExport(ds);
+  const { regulations } = readJson(path.join(ROOT, "regulations.json"));
+  const files = buildExport(ds, { regulations, dexItems: dex.items });
   checkExport(files, report);
   if (!report.ok) return null;
   const staged = `${EXPORT_DIR}.staged`;

@@ -25,6 +25,11 @@ Cave of Origin is a static, multi-page web app: a home page links to each sectio
 ### Team profile
 - Calculated Speed tiers, an 18-type defensive matrix, and likely threats. Threats are ranked by how many of your Pokémon they hit super-effectively with STAB, then by usage.
 
+### Suggestions
+- Pokémon to fill your empty slots, single picks or whole fills, or swaps for a full team. Each is ranked by how much it improves the team: resisting the attacking types and likely threats it struggles with (stacked weaknesses cost more), adding coverage against common types and likely walls (redundant coverage adds little), and how often the Pokémon are paired on tournament team sheets from Player Ratings. These three count about equally, and rarely used Pokémon are penalised. Additions and fills are scored against a typical pick of commonly played Pokémon (about 0), since every addition brings weaknesses as well as resists; swaps are scored against the member they replace.
+- Common move and ability options are separate entries, as on the Team profile (Archaludon and Archaludon (Snarl), Heatran and Heatran (Flash Fire)). Suggestions always leave at least one Mega on the team.
+- With empty slots, filter by Pokémon type, by the types of moves carried, and by move category (Spread, Speed Control, Priority, and more).
+
 ### Everything else
 - Five themes (Kyogre, the default pastel-blue look, plus Daylight, Midnight, Violet and Ocean), a responsive layout, keyboard-friendly pickers, and reduced-motion support.
 
