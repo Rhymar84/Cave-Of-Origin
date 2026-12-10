@@ -48,6 +48,10 @@ export async function loadOverallUsage(format) {
         moves: (entry.move || [])
           .filter(([move, value]) => move && Number.isFinite(value))
           .map(([move, value]) => ({ id: toID(move), name: move, value })),
+        // Ability usage percentages; the walls ranking reads these for immunities.
+        abilities: (entry.ability || [])
+          .filter(([ability, value]) => ability && Number.isFinite(value))
+          .map(([ability, value]) => ({ name: ability, value })),
       }]));
     if (!Object.keys(pokemon).length) throw new Error("The provider returned no overall usage rankings.");
     const result = {

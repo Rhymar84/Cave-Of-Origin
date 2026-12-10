@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { makeSet, validateTeam, importTeam, threatsFor, overallUsageFor, coverageFor } from "../src/engine.mjs";
+import { makeSet, validateTeam, importTeam, threatsFor, overallUsageFor, coverageFor, offensiveProfile, wallsFor, attacksFor } from "../src/engine.mjs";
 import { migrateSavedTeams } from "../src/storage.mjs";
 import { loadOverallUsage } from "../src/api.mjs";
 
@@ -155,4 +155,100 @@ test("Threat coverage ignores weak off-type utility moves and fixed damage, but 
     [{ types: ["Normal", "Fighting"] }]);
   // Same-type moves are never filtered for power.
   assert.deepEqual(coverageFor({ types: ["Steel"], moves: [] }, pool, all(["bulletpunch"])), [{ types: ["Steel"] }]);
+});
+
+test("Offensive profile counts super-effective and resisted moves per defending type", () => {
+  const set = (species, moves, ability = "") => ({ uid: species, species, ability, moves });
+  const members = [
+    { set: set("garchomp", ["earthquake", "dragonclaw", "protect"]), p: pool.pokemon.find((p) => p.id === "garchomp") },
+    { set: set("sylveon", ["hypervoice"], "Pixilate"), p: pool.pokemon.find((p) => p.id === "sylveon") },
+  ];
+  const rows = Object.fromEntries(offensiveProfile(members, ["Fire", "Flying", "Dragon", "Steel"], pool).map((r) => [r.type, r]));
+  assert.deepEqual(rows.Fire, { type: "Fire", best: [2, 0.5], superEffective: 1, resisted: 1 });
+  // Earthquake can't touch Flying; Dragon Claw and Pixilate Hyper Voice are neutral.
+  assert.deepEqual(rows.Flying, { type: "Flying", best: [1, 1], superEffective: 0, resisted: 1 });
+  assert.deepEqual(rows.Dragon, { type: "Dragon", best: [2, 2], superEffective: 2, resisted: 0 });
+  assert.deepEqual(rows.Steel, { type: "Steel", best: [2, 0.5], superEffective: 1, resisted: 2 });
+  assert.equal(attacksFor({ moves: ["hypervoice"], ability: "Liquid Voice" }, pool)[0].type, "Water");
+});
+
+test("Walls rank by members walled, then fewest super-effective hitters, then usage", () => {
+  const mon = (id, types, abilities = [""]) => ({ id, name: id, baseSpecies: id, types, abilities, moves: [] });
+  const sample = {
+    pokemon: [
+      mon("firer", ["Normal"]), mon("fighter", ["Normal"]), mon("bird", ["Flying"]),
+      mon("ghost", ["Ghost"]), mon("rock", ["Rock"]), mon("flamer", ["Fire"], ["Flash Fire"]),
+      mon("tran", ["Fire", "Steel"], ["Flash Fire", "Flame Body"]),
+      mon("rare", ["Fire", "Steel"], ["Flash Fire", "Flame Body"]),
+    ],
+    moves: {
+      flame: { id: "flame", type: "Fire", category: "Special", power: 90 },
+      punch: { id: "punch", type: "Fighting", category: "Physical", power: 75 },
+      growl: { id: "growl", type: "Normal", category: "Status" },
+    },
+    chart: { Fire: { Fire: 0.5, Rock: 0.5, Steel: 2 }, Fighting: { Ghost: 0, Rock: 2, Steel: 2 } },
+  };
+  const team = (fireAbility = "") => ({ members: [
+    { species: "firer", ability: fireAbility, moves: ["flame"] },
+    { species: "fighter", moves: ["punch"] },
+    { species: "bird", moves: ["growl"] }, // No attacks: not counted.
+  ] });
+  const usage = {
+    rock: { rank: 1 },
+    tran: { rank: 2, abilities: [{ name: "Flame Body", value: 60 }, { name: "Flash Fire", value: 40 }] },
+    ghost: { rank: 3 },
+    rare: { rank: 4, abilities: [{ name: "Flame Body", value: 90 }, { name: "Flash Fire", value: 10 }] },
+  };
+  const ids = (walls) => walls.map((w) => [w.p.id, w.variant, w.walled, w.superEffective]);
+  // Flame Body Heatran-alikes are hit neutrally, so only the Flash Fire entry
+  // (>= 20% usage) appears; under 20% usage it isn't tested at all.
+  assert.deepEqual(ids(wallsFor(team(), sample, usage)), [
+    ["ghost", null, 1, 0], ["flamer", null, 1, 0], ["rock", null, 1, 1], ["tran", "Flash Fire", 1, 1],
+  ]);
+  assert.deepEqual(ids(wallsFor(team(), sample, usage, false)).map((w) => w[0]), ["ghost", "flamer", "rock"]);
+  // Mold Breaker ignores Flash Fire, so that entry drops out.
+  assert.deepEqual(ids(wallsFor(team("Mold Breaker"), sample, usage)).map((w) => w[0]), ["ghost", "flamer", "rock"]);
+});
+
+test("Hazards rank first, then uncovered walls, bypassing other metrics", () => {
+  const mon = (id, types, moves = []) => ({ id, name: id, baseSpecies: id, types, abilities: [""], moves });
+  // Walls: four attackers, one of each move type.
+  const walls = {
+    pokemon: [
+      mon("a1", ["Normal"]), mon("a2", ["Normal"]), mon("a3", ["Normal"]), mon("a4", ["Normal"]),
+      mon("hazrg", ["Rock", "Ghost"]), mon("plainrg", ["Rock", "Ghost"]),
+      mon("ghostwater", ["Ghost", "Water"]), mon("ghost", ["Ghost"]),
+    ],
+    moves: {
+      fire: { id: "fire", type: "Fire", category: "Special" },
+      fight: { id: "fight", type: "Fighting", category: "Physical" },
+      tackle: { id: "tackle", type: "Normal", category: "Physical" },
+      water: { id: "water", type: "Water", category: "Special" },
+    },
+    chart: {
+      Fire: { Fire: 0.5, Rock: 0.5, Water: 0.5 }, Fighting: { Ghost: 0, Rock: 2 },
+      Normal: { Ghost: 0, Rock: 0.5 }, Water: { Water: 0.5, Rock: 2, Fire: 2 },
+    },
+  };
+  const team = { members: ["fire", "fight", "tackle", "water"].map((m, i) => ({ species: `a${i + 1}`, moves: [m] })) };
+  const ranked = wallsFor(team, walls, { hazrg: { rank: 20 }, plainrg: { rank: 21 } });
+  // hazrg: top-20 and walls 3 -> first despite ghostwater walling 4.
+  // ghost walls only 2 but nothing covers it, so it beats plainrg (walls 3, covered by Water).
+  assert.deepEqual(ranked.map((w) => [w.p.id, w.walled, w.superEffective, w.hazard, w.uncovered]), [
+    ["hazrg", 3, 1, true, false], ["ghostwater", 4, 0, false, true], ["ghost", 2, 0, false, true], ["plainrg", 3, 1, false, false],
+  ]);
+
+  // Threats: a top-20 Pokémon hitting 4 members outranks one hitting all 5.
+  const threats = {
+    pokemon: [
+      ...["g1", "g2", "g3", "g4"].map((id) => mon(id, ["Grass"])), mon("w1", ["Water"]),
+      mon("hazfire", ["Fire"], ["fire"]), mon("dual", ["Fire", "Electric"], ["fire", "zap"]), mon("latefire", ["Fire"], ["fire"]),
+    ],
+    moves: { fire: { type: "Fire", category: "Special" }, zap: { type: "Electric", category: "Special" } },
+    chart: { Fire: { Grass: 2 }, Electric: { Water: 2 } },
+  };
+  const threatTeam = { members: ["g1", "g2", "g3", "g4", "w1"].map((species) => ({ species })) };
+  assert.deepEqual(threatsFor(threatTeam, threats, { hazfire: { rank: 20 }, latefire: { rank: 21 } })
+    .filter((t) => ["hazfire", "dual", "latefire"].includes(t.p.id)).map((t) => [t.p.id, t.weak, t.hazard]),
+  [["hazfire", 4, true], ["dual", 5, false], ["latefire", 4, false]]);
 });

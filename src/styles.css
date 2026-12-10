@@ -1785,6 +1785,28 @@ main {
   height: 100%;
   display: block;
 }
+.profile-mode {
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ui-border, #303e52);
+  border-radius: 8px;
+  background: var(--ui-raised, #1a2535);
+}
+.profile-mode button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--ui-secondary, #8f9eb5);
+}
+.profile-mode button.active {
+  background: color-mix(in srgb, var(--lime) 14%, transparent);
+  color: var(--lime);
+}
 .profile-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
@@ -1889,6 +1911,15 @@ main {
   text-overflow: ellipsis;
   white-space: nowrap;
   margin-top: 4px;
+}
+.hazard-icon {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-right: 5px;
+  color: var(--ui-danger, #e3a899);
+}
+.threat-row.hazard {
+  background: color-mix(in srgb, var(--ui-danger, #e3a899) 7%, transparent);
 }
 .threat-count {
   font-size: 0.7rem;

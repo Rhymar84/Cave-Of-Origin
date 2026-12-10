@@ -244,7 +244,7 @@ function App({ data }) {
                 ? "Find the right Pokémon. Build something great."
                 : view === "builder"
                   ? "Fine-tune every detail of your team."
-                  : `${team.name} · Defensive coverage, speed tiers, and potential threats.`}
+                  : `${team.name} · Defensive and offensive coverage, speed tiers, threats, and walls.`}
             </p>
           </div>
           <div className="format-control">

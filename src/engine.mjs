@@ -417,6 +417,16 @@ export function coverageFor(p, pool, usageEntry) {
   ];
 }
 
+// Hazards: top-20 overall usage Pokémon that threaten (hit 4+ members super
+// effectively) or wall (3+ members) much of the team. They rank first.
+export const HAZARD_USAGE_RANK = 20;
+export const HAZARD_THREAT_HITS = 4;
+export const HAZARD_WALLED = 3;
+// A wall that blocks 2+ members and that nothing on the team hits super
+// effectively ranks right after hazards.
+export const UNCOVERED_WALLED = 2;
+const isTopUsage = (entry) => (entry?.rank ?? Infinity) <= HAZARD_USAGE_RANK;
+
 export function threatsFor(team, pool, usage = {}) {
   const members = team.members
     .map((s) => ({ set: s, p: pool.pokemon.find((p) => p.id === s.species) }))
@@ -439,6 +449,7 @@ export function threatsFor(team, pool, usage = {}) {
           variant: c.variant || null,
           coverage: c.types,
           weak: hits.filter((x) => x > 1).length,
+          hazard: isTopUsage(entry) && hits.filter((x) => x > 1).length >= HAZARD_THREAT_HITS,
           usage: entry,
           targets: members.filter((m, i) => hits[i] > 1).map((m) => m.p.name),
         };
@@ -448,7 +459,8 @@ export function threatsFor(team, pool, usage = {}) {
       return sets.filter((t, i) => i === 0 || t.weak > baseWeak);
     })
     .filter((t) => t.weak)
-    .sort((a, b) => b.weak - a.weak ||
+    .sort((a, b) => b.hazard - a.hazard ||
+      b.weak - a.weak ||
       (a.usage?.rank ?? Infinity) - (b.usage?.rank ?? Infinity) ||
       a.p.name.localeCompare(b.p.name) ||
       (a.variant || "").localeCompare(b.variant || ""))
@@ -456,5 +468,144 @@ export function threatsFor(team, pool, usage = {}) {
       (t, i, all) =>
         all.findIndex((x) => x.p.baseSpecies === t.p.baseSpecies && x.variant === t.variant) === i,
     )
+    .slice(0, 10);
+}
+
+// ---- Offensive profile -------------------------------------------------------
+
+// Abilities that turn Normal-type moves into another type.
+const ATE_ABILITIES = {
+  Aerilate: "Flying",
+  Pixilate: "Fairy",
+  Refrigerate: "Ice",
+  Galvanize: "Electric",
+  Dragonize: "Dragon",
+};
+// Abilities that ignore the target's ability when attacking.
+const MOLD_BREAKERS = ["Mold Breaker", "Teravolt", "Turboblaze"];
+
+// The damaging moves a team member carries, with their effective type after
+// the user's ability. Status and fixed-damage moves are left out.
+export function attacksFor(set, pool) {
+  return (set.moves || [])
+    .map((id) => pool.moves[id])
+    .filter((m) => m && m.category !== "Status" && !m.fixedDamage)
+    .map((m) => {
+      let type = m.type;
+      if (set.ability === "Normalize") type = "Normal";
+      else if (m.type === "Normal" && ATE_ABILITIES[set.ability]) type = ATE_ABILITIES[set.ability];
+      else if (set.ability === "Liquid Voice" && m.tags?.includes("Sound")) type = "Water";
+      return { move: m, type };
+    });
+}
+
+// Effectiveness of one attack against a defender, with the attacker's ability
+// and move-specific type exceptions (Scrappy, Freeze-Dry) applied.
+export function attackEffectiveness(attack, attackerSet, defender, chart, defenderAbility = "", defenderItem = "") {
+  let row = chart[attack.type] || {};
+  if (["Scrappy", "Mind's Eye"].includes(attackerSet.ability) && ["Normal", "Fighting"].includes(attack.type))
+    row = { ...row, Ghost: 1 };
+  if (attack.move.id === "freezedry") row = { ...row, Water: 2 };
+  if (attack.move.id === "flyingpress") {
+    const fighting = effectiveness("Fighting", defender, chart, MOLD_BREAKERS.includes(attackerSet.ability) ? "" : defenderAbility, defenderItem);
+    const flying = effectiveness("Flying", defender, chart, MOLD_BREAKERS.includes(attackerSet.ability) ? "" : defenderAbility, defenderItem);
+    return fighting === 0 || flying === 0 ? 0 : fighting * flying;
+  }
+  return effectiveness(
+    attack.type,
+    defender,
+    { ...chart, [attack.type]: row },
+    MOLD_BREAKERS.includes(attackerSet.ability) ? "" : defenderAbility,
+    defenderItem,
+  );
+}
+
+// For each defending type: how many of the team's moves hit it super
+// effectively and how many are resisted (immunities included), plus each
+// member's best multiplier against it (null when the member has no attacks).
+// With abilities off, attackers' type-changing abilities are ignored.
+export function offensiveProfile(members, types, pool, abilities = true) {
+  const attackers = members.map((m) => {
+    const set = abilities ? m.set : { ...m.set, ability: "" };
+    return { set, attacks: attacksFor(set, pool) };
+  });
+  return types.map((type) => {
+    const defender = { types: [type] };
+    let superEffective = 0, resisted = 0;
+    const best = attackers.map((m) => {
+      if (!m.attacks.length) return null;
+      const values = m.attacks.map((a) => attackEffectiveness(a, m.set, defender, pool.chart));
+      superEffective += values.filter((v) => v > 1).length;
+      resisted += values.filter((v) => v < 1).length;
+      return Math.max(...values);
+    });
+    return { type, best, superEffective, resisted };
+  });
+}
+
+// An alternate ability used at least this often gets its own walls entry.
+export const WALL_ABILITY_VARIANT = 20;
+
+// Abilities to test a Pokémon with: its most-used ability plus alternates at
+// >= 20% usage. Without usage data, every ability it can have.
+function wallAbilities(p, entry) {
+  const legal = [...new Set(p.abilities.filter(Boolean))];
+  const used = (entry?.abilities || []).filter((a) => legal.includes(a.name));
+  if (used.length)
+    return [used[0].name, ...used.slice(1).filter((a) => a.value >= WALL_ABILITY_VARIANT).map((a) => a.name)];
+  return legal.length ? legal : [""];
+}
+
+// Pokémon the team may struggle to hit. A member walls a Pokémon when none of
+// its attacks hit it for at least neutral damage. Hazards rank first, then
+// uncovered walls; within each group, by members walled (most first), then
+// members hitting it super effectively (fewest first), then overall usage. Each tested ability that changes the result is listed
+// as its own entry. With abilities off, all abilities are ignored.
+export function wallsFor(team, pool, usage = {}, abilities = true) {
+  const attackers = team.members
+    .map((s) => ({ set: abilities ? s : { ...s, ability: "" }, p: pool.pokemon.find((p) => p.id === s.species) }))
+    .filter((m) => m.p)
+    .map((m) => ({ ...m, attacks: attacksFor(m.set, pool) }))
+    .filter((m) => m.attacks.length);
+  if (!attackers.length) return [];
+  return pool.pokemon
+    .flatMap((p) => {
+      const entry = overallUsageFor(p, usage);
+      const test = (ability) => {
+        const best = attackers.map((m) =>
+          Math.max(...m.attacks.map((a) => attackEffectiveness(a, m.set, p, pool.chart, ability))),
+        );
+        return {
+          p,
+          ability,
+          usage: entry,
+          walled: best.filter((v) => v < 1).length,
+          superEffective: best.filter((v) => v > 1).length,
+          walledBy: attackers.filter((m, i) => best[i] < 1).map((m) => m.p.name),
+          hitBy: attackers.filter((m, i) => best[i] > 1).map((m) => m.p.name),
+        };
+      };
+      const results = (abilities ? wallAbilities(p, entry) : [""]).map(test);
+      // Keep an ability's entry only when it changes the matchups.
+      const key = (r) => `${r.walledBy}|${r.hitBy}`;
+      const kept = results.filter((r, i) => results.findIndex((x) => key(x) === key(r)) === i);
+      // Name the ability when it is what makes the difference: there are
+      // several entries, or it changes the matchups from typing alone.
+      const typing = key(test(""));
+      return kept.map((r) => ({ ...r, variant: r.ability && (kept.length > 1 || key(r) !== typing) ? r.ability : null }));
+    })
+    .filter((w) => w.walled)
+    .map((w) => ({
+      ...w,
+      hazard: isTopUsage(w.usage) && w.walled >= HAZARD_WALLED,
+      uncovered: w.walled >= UNCOVERED_WALLED && !w.superEffective,
+    }))
+    .sort((a, b) => b.hazard - a.hazard ||
+      b.uncovered - a.uncovered ||
+      b.walled - a.walled ||
+      a.superEffective - b.superEffective ||
+      (a.usage?.rank ?? Infinity) - (b.usage?.rank ?? Infinity) ||
+      a.p.name.localeCompare(b.p.name))
+    .filter((w, i, all) => all.findIndex((x) => x.p.baseSpecies === w.p.baseSpecies && x.variant === w.variant) === i)
     .slice(0, 10);
 }
