@@ -46,9 +46,10 @@ const teamRows = (team) => team && team.map((p) => [p.species, p.item ?? null, p
 
 /**
  * Build every file in memory: Map(relative path -> value). regulations (regulations.json
- * windows) and dexItems (for Mega Stones) feed teammates.json; without them it is empty.
+ * windows), dexItems (for Mega Stones) and legal (regulation id -> Pokémon names, to tell which
+ * rules an event was played under) feed teammates.json; without regulations it is empty.
  */
-export function buildExport(ds, { regulations = [], dexItems = [] } = {}) {
+export function buildExport(ds, { regulations = [], dexItems = [], legal = new Map() } = {}) {
   const byPlayer = playerMatches(ds);
   const tournaments = tournamentStats(ds, byPlayer);
   const stats = playerStats(ds, byPlayer, tournaments);
@@ -180,7 +181,7 @@ export function buildExport(ds, { regulations = [], dexItems = [] } = {}) {
   files.set("pokemon.json", { species: ds.sprites ?? {}, items: ds.items ?? {} });
 
   // teammates.json: read by the teambuilder's Suggestions tab.
-  files.set("teammates.json", teammateStats(ds, regulations, megaStones(dexItems)));
+  files.set("teammates.json", teammateStats(ds, regulations, megaStones(dexItems), legal));
 
   // manifest.json
   files.set("manifest.json", {
@@ -310,13 +311,16 @@ function syncDirectory(source, target) {
 
 /** Database -> staged export directory, checked. Returns the staged path, or null on errors. */
 export function stageExport({ dbFile, config, report, log = console.log }) {
-  const dex = readJson(path.join(ROOT, "public/data/dex.json")).pools.national;
+  const pools = readJson(path.join(ROOT, "public/data/dex.json")).pools;
+  const dex = pools.national;
+  // Each regulation's Pokémon, to tell which rules an event was played under.
+  const legal = new Map(Object.entries(pools).map(([id, pool]) => [id, new Set(pool.pokemon.map((p) => p.name))]));
   const ds = loadDataset(dbFile, config, { dex });
   if (ds.unmatchedSpecies.length) {
     report.warn("export", `${ds.unmatchedSpecies.length} species name(s) match no Pokédex entry (shown as written, no sprite)`, ds.unmatchedSpecies);
   }
   const { regulations } = readJson(path.join(ROOT, "regulations.json"));
-  const files = buildExport(ds, { regulations, dexItems: dex.items });
+  const files = buildExport(ds, { regulations, dexItems: dex.items, legal });
   checkExport(files, report);
   if (!report.ok) return null;
   const staged = `${EXPORT_DIR}.staged`;

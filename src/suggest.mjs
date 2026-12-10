@@ -71,8 +71,11 @@ const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 /**
  * Pairings for a format from teammates.json: its own regulation first, then older ones (then
  * newer) until TEAMMATE_MIN_TEAMS teams are counted. National Dex uses every regulation.
+ * With `pools` (regulation id -> pool), a pair is only counted from regulations where both
+ * Pokémon were legal, so a Pokémon new to the format isn't measured against teams that
+ * couldn't have used it.
  */
-export function teammateData(file, format) {
+export function teammateData(file, format, pools = null) {
   const regs = (file?.regulations || []).filter((r) => r.teams);
   if (!regs.length) return null;
   let chosen = regs;
@@ -91,31 +94,101 @@ export function teammateData(file, format) {
   }
   const counts = new Map(), pairs = new Map();
   let teams = 0, events = 0;
+  const parts = [];
   for (const r of chosen) {
     teams += r.teams;
     events += r.events.length;
-    r.species.forEach((s, i) => counts.set(s, (counts.get(s) || 0) + r.counts[i]));
-    for (const [a, b, n] of r.pairs) {
-      const key = pairKey(r.species[a], r.species[b]);
-      pairs.set(key, (pairs.get(key) || 0) + n);
-    }
+    const own = new Map(r.species.map((name, i) => [name, r.counts[i]]));
+    const ownPairs = new Map(r.pairs.map(([a, b, n]) => [pairKey(r.species[a], r.species[b]), n]));
+    own.forEach((n, name) => counts.set(name, (counts.get(name) || 0) + n));
+    ownPairs.forEach((n, key) => pairs.set(key, (pairs.get(key) || 0) + n));
+    const names = pools?.[r.id]?.pokemon;
+    parts.push({ teams: r.teams, counts: own, pairs: ownPairs, legal: names ? new Set(names.map((p) => p.name)) : null });
   }
-  return { teams, events, counts, pairs, labels: chosen.map((r) => r.label) };
+  const legalIn = (r, name) => !r.legal || r.legal.has(name) || r.counts.has(name);
+  const teamsFor = new Map();
+  return {
+    teams, events, counts, pairs, labels: chosen.map((r) => r.label), parts, legalIn,
+    /** Team sheets from regulations where `name` was legal. */
+    legalTeams(name) {
+      if (!teamsFor.has(name)) teamsFor.set(name, parts.reduce((n, r) => n + (legalIn(r, name) ? r.teams : 0), 0));
+      return teamsFor.get(name);
+    },
+    scores: new Map(),
+    typical: new Map(),
+  };
 }
 
-/** Pairing strength of two Pokémon, 0..1 (smoothed, so a handful of teams counts for little). */
+/**
+ * Teams, counts and pair count of a and b from the regulations where both were legal, or null
+ * when there are none (no data on the pair, rather than never paired).
+ */
+function median(xs) {
+  const v = [...xs].sort((a, b) => a - b);
+  return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : 0;
+}
+function measured(mates, a, b) {
+  let teams = 0, na = 0, nb = 0, n = 0;
+  const key = pairKey(a, b);
+  for (const r of mates.parts) {
+    if (!mates.legalIn(r, a) || !mates.legalIn(r, b)) continue;
+    teams += r.teams;
+    na += r.counts.get(a) || 0;
+    nb += r.counts.get(b) || 0;
+    n += r.pairs.get(key) || 0;
+  }
+  return teams ? { teams, na, nb, n } : null;
+}
+const smoothed = ({ teams, na, nb, n }) => {
+  if (!n) return 0;
+  const k = Math.max(10, teams * 0.01);
+  return n / Math.sqrt((na + k) * (nb + k));
+};
+// Pokémon whose typical pairing is measured against the most counted ones.
+const TYPICAL_PAIR_FIELD = 60;
+/**
+ * A Pokémon's typical pairing: the median over the most used Pokémon it shares a regulation
+ * with (a few strong partnerships would lift a mean above a typical pick).
+ */
+function typicalPair(mates, a) {
+  if (mates.typical.has(a)) return mates.typical.get(a);
+  const field = [...mates.counts].sort((x, y) => y[1] - x[1]).slice(0, TYPICAL_PAIR_FIELD).map(([name]) => name);
+  const scores = [];
+  for (const b of field) {
+    if (b === a) continue;
+    const m = measured(mates, a, b);
+    if (m) scores.push(smoothed(m));
+  }
+  const out = scores.length ? median(scores) : null;
+  mates.typical.set(a, out);
+  return out;
+}
+/**
+ * Pairing strength of two Pokémon, 0..1 (smoothed, so a handful of teams counts for little).
+ * With no regulation where both were legal, a typical pairing is assumed instead of none.
+ */
 function pairScore(mates, a, b) {
   if (!mates || a === b) return 0;
-  const n = mates.pairs.get(pairKey(a, b));
-  if (!n) return 0;
-  const k = Math.max(10, mates.teams * 0.01);
-  return n / Math.sqrt(((mates.counts.get(a) || 0) + k) * ((mates.counts.get(b) || 0) + k));
+  const key = pairKey(a, b);
+  let v = mates.scores.get(key);
+  if (v === undefined) {
+    const m = measured(mates, a, b);
+    if (m) v = smoothed(m);
+    else {
+      const known = [typicalPair(mates, a), typicalPair(mates, b)].filter((x) => x != null);
+      v = known.length ? known.reduce((x, y) => x + y, 0) / known.length : 0;
+    }
+    mates.scores.set(key, v);
+  }
+  return v;
 }
-/** Share of `of`'s tournament teams that also had `withName`. */
+/** Share of `of`'s tournament teams that also had `withName`, where both were legal. */
 export function pairShare(mates, of, withName) {
-  const total = mates?.counts.get(of);
-  return total ? (mates.pairs.get(pairKey(of, withName)) || 0) / total : 0;
+  const m = mates && measured(mates, of, withName);
+  return m?.na ? m.n / m.na : 0;
 }
+/** Whether a Pokémon has no tournament team sheets from a regulation where it was legal. */
+export const unmeasured = (mates, name) => !!mates && mates.legalTeams(name) === 0;
 
 // ---- The field -------------------------------------------------------------------
 
@@ -141,6 +214,7 @@ export function buildField(pool, types, usage, mates) {
     const byName = new Map(pool.pokemon.map((p) => [p.name, p]));
     groups = [...mates.counts]
       .filter(([name]) => byName.has(name))
+      .map(([name, n]) => [name, n / (mates.legalTeams(name) || 1)])
       .sort((a, b) => b[1] - a[1])
       .slice(0, FIELD_SIZE)
       .map(([name], i) => ({ rank: i + 1, entry: null, forms: [byName.get(name)] }));
@@ -334,8 +408,8 @@ function fieldScore(field, base, plus = [], minus = []) {
 // ---- Context, members and candidates -----------------------------------------------
 
 /** Everything that depends on the pool and data but not on the team. */
-export function makeContext({ pool, types, usage, teammates, format }) {
-  const mates = teammateData(teammates, format);
+export function makeContext({ pool, types, usage, teammates, format, pools = null }) {
+  const mates = teammateData(teammates, format, pools);
   const stones = megaStones(pool);
   const field = buildField(pool, types, usage, mates);
   return { pool, types, usage, mates, stones, field };
@@ -344,7 +418,8 @@ export function makeContext({ pool, types, usage, teammates, format }) {
 function presenceOf(ctx, p, key) {
   const entry = overallUsageFor(p, ctx.usage || {});
   const own = entry && !entry.startingForm && entry.rank <= 150 ? rankWeight(entry.rank) : 0;
-  const share = ctx.mates ? (ctx.mates.counts.get(key) || 0) / ctx.mates.teams : 0;
+  const legal = ctx.mates?.legalTeams(key);
+  const share = legal ? (ctx.mates.counts.get(key) || 0) / legal : 0;
   const played = Math.sqrt(Math.min(1, share / 0.3));
   // Megas share their base form's usage rank; without tournament data, count it partly.
   const shared = entry?.startingForm && !ctx.mates ? 0.7 * rankWeight(entry.rank) : 0;
@@ -515,6 +590,8 @@ export function buildCandidates(ctx, filters = {}) {
         out.push({
           id: `${p.id}|${ability}|${met.moves.join(",")}`,
           p, key, mega, presence, profile,
+          // No tournament teams yet from a regulation where it was legal: pairings are typical.
+          unmeasured: unmeasured(ctx.mates, key),
           set,
           variant: variant.length ? variant.join(", ") : null,
           // Base sets rank slightly ahead of their own variants on a tie.
@@ -631,7 +708,7 @@ export function partnersFor(ctx, cand, members) {
   if (!ctx.mates) return [];
   return members
     .filter((m) => m.key !== cand.key)
-    .map((m) => ({ name: m.p.name, share: pairShare(ctx.mates, m.key, cand.key), teams: ctx.mates.pairs.get(pairKey(m.key, cand.key)) || 0 }))
+    .map((m) => ({ name: m.p.name, share: pairShare(ctx.mates, m.key, cand.key), teams: measured(ctx.mates, m.key, cand.key)?.n || 0 }))
     .filter((x) => x.teams >= 5 && x.share >= 0.1)
     .sort((a, b) => b.share - a.share)
     .slice(0, 2);
@@ -672,10 +749,7 @@ function megaRules(list, slots, allowMegas) {
  * suggestions leave a slot free for one. No Mega is suggested to a team that has MAX_MEGAS.
  */
 const PARTS = ["defence", "offence", "teammates", "presence"];
-const median = (xs) => {
-  const v = [...xs].sort((a, b) => a - b);
-  return v.length ? (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2 : 0;
-};
+
 /**
  * What a typical pick adds to this team: the median of each part over the commonly played
  * candidates (play rate at least RARE_PRESENCE). Any addition gains resists but also brings

@@ -4,9 +4,9 @@ import fs from "node:fs";
 import { makeSet } from "../src/engine.mjs";
 import {
   makeContext, membersOf, buildCandidates, suggestAdditions, suggestFills, suggestSwaps, suggestCloseSwaps, CLOSE_SWAP_MARGIN, teamScore,
-  teammateData, isMega, teammateKey, megaStones, movesetsFor, MAX_MEGAS, RARE_PRESENCE, FILTER_MOVE_USAGE, isPriorityAttack,
+  teammateData, unmeasured, pairShare, isMega, teammateKey, megaStones, movesetsFor, MAX_MEGAS, RARE_PRESENCE, FILTER_MOVE_USAGE, isPriorityAttack,
 } from "../src/suggest.mjs";
-import { teammateStats, teammateName, megaStones as exportStones } from "../scripts/ratings/lib/teammates.mjs";
+import { teammateStats, teammateName, playedUnder, megaStones as exportStones } from "../scripts/ratings/lib/teammates.mjs";
 
 const data = JSON.parse(fs.readFileSync(new URL("../public/data/dex.json", import.meta.url)));
 const format = data.formats.find((f) => f.id === "regmd");
@@ -363,4 +363,61 @@ test("Defence scores how weaknesses are spread, not how many there are", () => {
   assert.ok(wins / n >= 0.8, `${wins}/${n} spread teams beat the stacked one on type matchups`);
   // With likely threats included too (how many members each one hits).
   assert.ok(winsAll / n >= 0.85, `${winsAll}/${n} spread teams beat the stacked one on defence`);
+});
+
+test("Events count under the rules they were played under", () => {
+  const md = { id: "regmd" }, mc = { id: "regmc" };
+  const legal = new Map([["regmd", new Set(["Incineroar", "Heatran", "Rillaboom"])], ["regmc", new Set(["Incineroar", "Rillaboom"])]]);
+  // Early in M-D's window, but no team uses anything M-D added: played under M-C.
+  assert.equal(playedUnder(md, mc, [["Incineroar", "Rillaboom"]], legal), mc);
+  // One team with Heatran (new in M-D): M-D.
+  assert.equal(playedUnder(md, mc, [["Incineroar"], ["Heatran", "Rillaboom"]], legal), md);
+  // Without the regulations' Pokémon lists, the window decides.
+  assert.equal(playedUnder(md, mc, [["Incineroar"]], new Map()), md);
+  assert.equal(playedUnder(md, undefined, [["Incineroar"]], legal), md);
+});
+
+test("Pairings only count regulations where both Pokémon were legal", () => {
+  const reg = (id, label, teams, list) => {
+    const counts = new Map(), pairs = new Map();
+    for (const team of list) for (const s of team) counts.set(s, (counts.get(s) || 0) + 1);
+    const species = [...counts.keys()];
+    for (const team of list)
+      for (let a = 0; a < team.length; a++)
+        for (let b = a + 1; b < team.length; b++) {
+          const [i, j] = [species.indexOf(team[a]), species.indexOf(team[b])].sort((x, y) => x - y);
+          pairs.set(`${i},${j}`, (pairs.get(`${i},${j}`) || 0) + 1);
+        }
+    return { id, label, teams, events: [id], species, counts: species.map((s) => counts.get(s)), pairs: [...pairs].map(([k, n]) => [...k.split(",").map(Number), n]) };
+  };
+  const repeat = (n, team) => Array.from({ length: n }, () => team);
+  const file = { regulations: [
+    reg("regmd", "M-D", 40, [...repeat(20, ["Heatran", "Incineroar"]), ...repeat(20, ["Incineroar", "Rillaboom"])]),
+    reg("regmc", "M-C", 200, [...repeat(150, ["Incineroar", "Rillaboom"]), ...repeat(50, ["Incineroar", "Kingambit"])]),
+  ] };
+  const names = (...list) => ({ pokemon: list.map((name) => ({ name })) });
+  const pools = { regmd: names("Heatran", "Incineroar", "Rillaboom", "Kingambit"), regmc: names("Incineroar", "Rillaboom", "Kingambit") };
+  const national = data.formats.find((f) => f.id === "national");
+  const mates = teammateData(file, national, pools);
+  // Heatran's legal teams are M-D's only, so its 20 Incineroar teams are half, not a twelfth.
+  assert.equal(mates.legalTeams("Heatran"), 40);
+  assert.equal(mates.legalTeams("Incineroar"), 240);
+  assert.equal(pairShare(mates, "Incineroar", "Heatran"), 0.5);
+  assert.equal(pairShare(mates, "Heatran", "Incineroar"), 1);
+  // Without pools, Heatran looks rare across all 240 teams.
+  const plain = teammateData(file, national);
+  assert.equal(plain.legalTeams("Heatran"), 240);
+
+  // A Pokémon with no teams from a regulation where it was legal gets a typical pairing, not 0.
+  const mcOnly = { regulations: [file.regulations[1]] };
+  const ctxM = makeContext({ pool: data.pools.national, pools, types: data.types, usage: null, teammates: mcOnly, format: national });
+  assert.ok(unmeasured(ctxM.mates, "Heatran") && !unmeasured(ctxM.mates, "Kingambit"));
+  const [h] = buildCandidates(ctxM, {}).filter((c) => c.p.name === "Heatran");
+  const [k] = buildCandidates(ctxM, {}).filter((c) => c.p.name === "Kingambit");
+  const [r] = buildCandidates(ctxM, {}).filter((c) => c.p.name === "Rillaboom");
+  const membersM = membersOf(ctxM, { members: [ { ...makeSet(data.pools.national.pokemon.find((p) => p.id === "incineroar")), ability: "Intimidate", item: "", moves: ["fakeout", "", "", ""] } ] });
+  const t = (c) => teamScore(ctxM, [...membersM, { ...c, uid: "x" }]).teammates;
+  assert.ok(h.unmeasured && t(h) > 0, "typical, not zero");
+  // Incineroar's typical pairing: between its weaker (Kingambit) and stronger (Rillaboom) partner.
+  assert.ok(t(k) < t(h) && t(h) < t(r), JSON.stringify([t(k), t(h), t(r)]));
 });

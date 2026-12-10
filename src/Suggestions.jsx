@@ -50,15 +50,15 @@ const setFor = (cand) => ({
   moves: [...cand.set.moves, "", "", "", ""].slice(0, 4),
 });
 
-export function Suggestions({ team, pool, types, format, filters, setFilters, onInspect, onAdd, onSwap }) {
+export function Suggestions({ team, pool, pools, types, format, filters, setFilters, onInspect, onAdd, onSwap }) {
   const { data: usage, error: usageError, retry } = useOverallUsage(format);
   const mates = useTeammates();
   const usageReady = !!usage || !!usageError;
   const ctx = useMemo(
     () => usageReady && !mates.loading
-      ? makeContext({ pool, types, usage: usage?.pokemon || null, teammates: mates.data || null, format })
+      ? makeContext({ pool, pools, types, usage: usage?.pokemon || null, teammates: mates.data || null, format })
       : null,
-    [pool, types, usage, usageReady, mates, format],
+    [pool, pools, types, usage, usageReady, mates, format],
   );
   const members = useMemo(() => (ctx ? membersOf(ctx, team) : []), [ctx, team]);
   const slots = 6 - team.members.length;
@@ -105,7 +105,7 @@ function DataNotes({ usage, usageError, retry, ctx, matesError }) {
         {usage ? <>Usage: {usage.label} · <a href={usage.sourceUrl} target="_blank" rel="noreferrer">Pokémon Champions Battle Data</a>. </>
           : usageError ? <>{usageError} Using tournament teams instead. <button className="text-button" onClick={retry}>Retry</button> </> : null}
         {ctx.mates
-          ? <>Pairings: {ctx.mates.teams.toLocaleString()} team sheets from {ctx.mates.events} event{ctx.mates.events === 1 ? "" : "s"} (Regulation {ctx.mates.labels.join(", ")}), from <a href="../ratings/">Player Ratings</a>.</>
+          ? <>Pairings: {ctx.mates.teams.toLocaleString()} team sheets from {ctx.mates.events} event{ctx.mates.events === 1 ? "" : "s"} (Regulation {ctx.mates.labels.join(", ")}), from <a href="../ratings/">Player Ratings</a>. A pair only counts teams from regulations where both Pokémon were legal; a Pokémon with none yet gets a typical pairing score rather than none.</>
           : matesError ? "Tournament pairings are unavailable, so they don't count." : "No tournament team sheets cover this pool yet."}
       </p>
     </div>
@@ -130,8 +130,9 @@ function Breakdown({ delta }) {
   );
 }
 
-function Reasons({ reasons, partners = [] }) {
-  if (!reasons.length && !partners.length) return null;
+function Reasons({ reasons, partners = [], cand = null, ctx = null }) {
+  const unmeasured = cand?.unmeasured && ctx?.mates;
+  if (!reasons.length && !partners.length && !unmeasured) return null;
   return (
     <ul className="suggest-reasons">
       {reasons.map((r) => (
@@ -140,6 +141,11 @@ function Reasons({ reasons, partners = [] }) {
           {r.text}
         </li>
       ))}
+      {unmeasured && (
+        <li className="pair">
+          <Users size={12} /> No tournament teams yet from a regulation with {cand.p.name}; its pairings count as typical
+        </li>
+      )}
       {partners.map((p) => (
         <li key={p.name} className="pair">
           <Users size={12} /> On {pct(p.share)} of {p.name} tournament teams
@@ -353,7 +359,7 @@ function FillView({ ctx, members, slots, base, filtered, filtering, filters, set
                 <Name cand={s.cand} onInspect={onInspect} />
                 <SetLine cand={s.cand} pool={pool} />
                 <Breakdown delta={s.delta} />
-                <Reasons reasons={s.reasons} partners={s.partners} />
+                <Reasons reasons={s.reasons} partners={s.partners} cand={s.cand} ctx={ctx} />
               </div>
               <div className="suggest-actions">
                 <Score value={s.delta.total} title="Team score compared with a typical pick" />
@@ -388,7 +394,7 @@ function SwapRow({ s, i, ctx, onInspect, onSwap }) {
         <Name cand={s.cand} onInspect={onInspect} />
         <SetLine cand={s.cand} pool={ctx.pool} />
         <Breakdown delta={s.delta} />
-        <Reasons reasons={s.reasons} partners={s.partners} />
+        <Reasons reasons={s.reasons} partners={s.partners} cand={s.cand} ctx={ctx} />
       </div>
       <div className="suggest-actions">
         <Score value={s.delta.total} />

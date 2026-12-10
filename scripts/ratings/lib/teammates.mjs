@@ -2,7 +2,10 @@
 //
 // Teams are grouped by the Champions regulation their event falls in (regulations.json
 // windows; an event belongs to the regulation in force on its first day). Events outside
-// every window (Scarlet/Violet seasons) are left out. A Pokémon holding its Mega Stone counts
+// every window (Scarlet/Violet seasons) are left out. Events record no format, and an event
+// early in a window may still be played under the previous regulation's rules, so with the
+// regulations' Pokémon lists an event whose teams use none of the Pokémon its window's
+// regulation added, and only Pokémon legal in the previous one, counts as the previous one. A Pokémon holding its Mega Stone counts
 // as its Mega form ("Charizard" @ Charizardite Y -> "Charizard-Mega-Y"), because a Mega and
 // its base form are picked for different reasons.
 
@@ -25,13 +28,28 @@ export function teammateName(species, item, stones) {
 }
 
 /**
- * { schema, minPairCount, regulations: [{ id, label, start, end, events, teams, species, counts,
- * pairs }] }, newest regulation first. species[i] was on counts[i] teams; pairs are
- * [i, j, teams with both], i < j.
+ * The regulation an event was played under: its window's, or the previous one's when its teams
+ * use none of the Pokémon the window's regulation added and only Pokémon legal before. `legal`
+ * maps regulation id -> Set of Pokémon names; without both lists the window decides.
  */
-export function teammateStats(ds, regulations = [], stones = new Map()) {
+export function playedUnder(windowReg, previousReg, teams, legal) {
+  const now = legal.get(windowReg?.id), before = legal.get(previousReg?.id);
+  if (!now || !before) return windowReg;
+  const used = new Set(teams.flat());
+  const usesAdded = [...used].some((name) => now.has(name) && !before.has(name));
+  const allLegalBefore = [...used].every((name) => before.has(name));
+  return !usesAdded && allLegalBefore ? previousReg : windowReg;
+}
+
+/**
+ * { schema, minPairCount, regulations: [{ id, label, start, end, events, carriedOver, teams,
+ * species, counts, pairs }] }, newest regulation first. species[i] was on counts[i] teams;
+ * pairs are [i, j, teams with both], i < j. carriedOver lists events held in a later
+ * regulation's window but played under this one's rules.
+ */
+export function teammateStats(ds, regulations = [], stones = new Map(), legal = new Map()) {
   const windows = [...regulations].sort((a, b) => b.start.localeCompare(a.start));
-  const groups = new Map(windows.map((r) => [r.id, { events: [], teams: [] }]));
+  const groups = new Map(windows.map((r) => [r.id, { events: [], carriedOver: [], teams: [] }]));
   const byEvent = new Map();
   for (const [key, team] of [...ds.teams].sort(([a], [b]) => a.localeCompare(b))) {
     if (!team.pokemon.length) continue;
@@ -40,19 +58,21 @@ export function teammateStats(ds, regulations = [], stones = new Map()) {
     byEvent.get(id).push(team);
   }
   for (const t of ds.tournaments) {
-    const reg = windows.find((r) => t.start_date >= r.start && t.start_date < r.end);
-    const teams = byEvent.get(t.id);
-    if (!reg || !teams) continue;
+    const w = windows.findIndex((r) => t.start_date >= r.start && t.start_date < r.end);
+    const sheets = byEvent.get(t.id);
+    if (w < 0 || !sheets) continue;
+    const teams = sheets.map((team) => [...new Set(team.pokemon.map((p) => teammateName(p.species, p.item, stones)))].sort());
+    const reg = playedUnder(windows[w], windows[w + 1], teams, legal);
     const group = groups.get(reg.id);
     group.events.push(t.id);
-    for (const team of teams)
-      group.teams.push([...new Set(team.pokemon.map((p) => teammateName(p.species, p.item, stones)))].sort());
+    if (reg !== windows[w]) group.carriedOver.push(t.id);
+    group.teams.push(...teams);
   }
   return {
     schema: 1,
     minPairCount: MIN_PAIR_COUNT,
     regulations: windows.map((r) => {
-      const { events, teams } = groups.get(r.id);
+      const { events, carriedOver, teams } = groups.get(r.id);
       const counts = new Map();
       for (const team of teams) for (const s of team) counts.set(s, (counts.get(s) ?? 0) + 1);
       const species = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a) || a.localeCompare(b));
@@ -72,6 +92,7 @@ export function teammateStats(ds, regulations = [], stones = new Map()) {
         start: r.start,
         end: r.end,
         events,
+        carriedOver,
         teams: teams.length,
         species,
         counts: species.map((s) => counts.get(s)),

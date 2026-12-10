@@ -336,6 +336,7 @@ function App({ data }) {
             <Suggestions
               team={team}
               pool={pool}
+              pools={data.pools}
               types={data.types}
               format={format}
               filters={suggestFilters}
