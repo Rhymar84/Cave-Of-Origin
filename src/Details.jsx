@@ -5,11 +5,13 @@ import {
   RefreshCw,
   BookOpen,
   BarChart3,
+  Swords,
 } from "lucide-react";
 import { ItemImage, Modal, PokemonImage, TypeBadge } from "./common.jsx";
 import { LABELS, STATS, effectiveness, toID } from "./engine.mjs";
 import { loadUsage } from "./api.mjs";
 import { OverallUsage } from "./OverallUsage.jsx";
+import { MoveBrowser } from "./Moves.jsx";
 export function Details({
   pokemon: p,
   pool,
@@ -19,7 +21,6 @@ export function Details({
   onClose,
   onAdd,
   teamFull,
-  onMoves,
 }) {
   const [tab, setTab] = useState("overview"),
     [usage, setUsage] = useState(null),
@@ -104,6 +105,12 @@ export function Details({
         >
           <BarChart3 size={16} /> Usage & partners
         </button>
+        <button
+          className={tab === "moves" ? "active" : ""}
+          onClick={() => setTab("moves")}
+        >
+          <Swords size={16} /> Moves
+        </button>
       </div>
       {tab === "overview" ? (
         <div className="detail-content">
@@ -166,7 +173,7 @@ export function Details({
             <span className="muted">
               {p.moves.length} available moves in {format.name}
             </span>
-            <button className="button" onClick={() => onMoves(p)}>
+            <button className="button" onClick={() => setTab("moves")}>
               Explore learnset
             </button>
           </div>
@@ -179,6 +186,10 @@ export function Details({
               The profile uses the form you select.
             </p>
           )}
+        </div>
+      ) : tab === "moves" ? (
+        <div className="detail-content">
+          <MoveBrowser pokemon={p} pool={pool} types={types} autoFocus={false} />
         </div>
       ) : (
         <div className="detail-content">

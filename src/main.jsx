@@ -386,10 +386,6 @@ function App({ data }) {
           onClose={() => setDetail(null)}
           onAdd={add}
           teamFull={team.members.length >= 6}
-          onMoves={(p) => {
-            setDetail(null);
-            setMovePicker({ p, slot: -1 });
-          }}
         />
       )}
       {movePicker && (

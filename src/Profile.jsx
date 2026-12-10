@@ -158,9 +158,13 @@ export function Profile({ team, pool, types, format, onExplore, onInspect }) {
             <Swords size={18} /> Potential threats
           </h3>
           <p className="help">
-            Ranked by number of team members hit by super-effective STAB, then
-            overall usage. Unranked Pokémon follow ranked ones; remaining ties
-            sort by name. This measures type coverage, not damage.
+            Ranked by number of team members hit super-effectively, then overall
+            usage. Coverage comes from move usage: same-type moves used by at
+            least 25% and other moves by at least 70%. Moves used by 50–70% get
+            their own entry. Weak off-type moves (under 50 total power, like
+            Fake Out) and fixed-damage moves don't count. Pokémon without move
+            data use their STAB types.
+            This measures type coverage, not damage.
           </p>
           <p className="help">
             {usage ? <>{usage.label} · <a href={usage.sourceUrl} target="_blank" rel="noreferrer">Pokémon Champions Battle Data</a>. {usage.note}</>
@@ -168,19 +172,23 @@ export function Profile({ team, pool, types, format, onExplore, onInspect }) {
               : "Loading overall usage rankings…"}
           </p>
           {!threats.length && (
-            <p className="muted">No super-effective STAB threats found.</p>
+            <p className="muted">No super-effective threats found.</p>
           )}
           {threats.map((t, i) => (
             <button
               className="threat-row"
-              key={t.p.id}
+              key={`${t.p.id}:${t.variant || ""}`}
               onClick={() => onInspect(t.p)}
             >
               <span className="rank">{i + 1}</span>
               <PokemonImage p={t.p} />
               <div>
-                <strong>{t.p.name}</strong>
+                <strong>
+                  {t.p.name}
+                  {t.variant && <span className="muted"> ({t.variant})</span>}
+                </strong>
                 <span>{t.targets.join(", ")}</span>
+                <span>Coverage: {t.coverage.join(", ")}</span>
                 {usage && <span>{t.usage ? `Usage #${t.usage.rank}${t.usage.startingForm ? ` · ${t.usage.startingForm} starting form` : ""}` : "Usage unranked"}</span>}
               </div>
               <span className="threat-count">

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { makeSet, validateTeam, importTeam, threatsFor, overallUsageFor } from "../src/engine.mjs";
+import { makeSet, validateTeam, importTeam, threatsFor, overallUsageFor, coverageFor } from "../src/engine.mjs";
 import { migrateSavedTeams } from "../src/storage.mjs";
 import { loadOverallUsage } from "../src/api.mjs";
 
@@ -99,4 +99,60 @@ test("Overall API uses ranks dated within each regulation, handles retry, dedupl
   const before = calls.length;
   await loadOverallUsage(format("regmc"));
   assert.equal(calls.length, before, "cached for an hour");
+});
+
+test("Threat coverage follows move usage thresholds and lists 50-70% off-type moves separately", () => {
+  const moves = {
+    electroshot: { name: "Electro Shot", type: "Electric", category: "Special" },
+    dragonpulse: { name: "Dragon Pulse", type: "Dragon", category: "Special" },
+    flashcannon: { name: "Flash Cannon", type: "Steel", category: "Special" },
+    snarl: { name: "Snarl", type: "Dark", category: "Special" },
+    aurasphere: { name: "Aura Sphere", type: "Fighting", category: "Special" },
+    protect: { name: "Protect", type: "Normal", category: "Status" },
+    airslash: { name: "Air Slash", type: "Flying", category: "Special" },
+    heatwave: { name: "Heat Wave", type: "Fire", category: "Special" },
+  };
+  const archaludon = { id: "archaludon", name: "Archaludon", baseSpecies: "Archaludon", types: ["Steel", "Dragon"], moves: Object.keys(moves) };
+  const entry = { rank: 24, moves: [
+    { id: "electroshot", value: 93.4 }, { id: "dragonpulse", value: 74 }, { id: "flashcannon", value: 73.2 },
+    { id: "snarl", value: 51 }, { id: "protect", value: 44.8 }, { id: "aurasphere", value: 30.4 },
+  ] };
+  const pool = { moves, pokemon: [] };
+  assert.deepEqual(coverageFor(archaludon, pool, entry), [
+    { types: ["Electric", "Dragon", "Steel"] },
+    { types: ["Electric", "Dragon", "Steel", "Dark"], variant: "Snarl" },
+  ]);
+  // Same-type moves below 25% do not count: Charizard's rare Air Slash gives no Flying coverage.
+  const charizard = { id: "charizard", types: ["Fire", "Flying"], moves: ["heatwave", "airslash"] };
+  assert.deepEqual(coverageFor(charizard, pool, { moves: [{ id: "heatwave", value: 96 }, { id: "airslash", value: 3.5 }] }),
+    [{ types: ["Fire"] }]);
+  // Without move data, fall back to learnable STAB types.
+  assert.deepEqual(coverageFor(charizard, pool, null), [{ types: ["Fire", "Flying"] }]);
+
+  // Variants appear as their own threat only when the extra move hits more of the team.
+  const psychic = { id: "psy", name: "Psy", baseSpecies: "Psy", types: ["Psychic"], moves: [] };
+  const sample = { moves, pokemon: [psychic, archaludon],
+    chart: { Dark: { Psychic: 2 }, Electric: {}, Dragon: {}, Steel: {} } };
+  const threats = threatsFor({ members: [{ species: "psy" }] }, sample, { archaludon: entry });
+  assert.deepEqual(threats.map((t) => [t.p.id, t.variant]), [["archaludon", "Snarl"]]);
+});
+
+test("Threat coverage ignores weak off-type utility moves and fixed damage, but keeps multi-hit moves", () => {
+  const moves = {
+    fakeout: { name: "Fake Out", type: "Normal", category: "Physical", power: 40 },
+    flareblitz: { name: "Flare Blitz", type: "Fire", category: "Physical", power: 120 },
+    populationbomb: { name: "Population Bomb", type: "Normal", category: "Physical", power: 20, hits: 10 },
+    nuzzle: { name: "Nuzzle", type: "Electric", category: "Physical", power: 20 },
+    nightshade: { name: "Night Shade", type: "Ghost", category: "Special", power: 0, fixedDamage: true },
+    lowkick: { name: "Low Kick", type: "Fighting", category: "Physical", power: 0 },
+    bulletpunch: { name: "Bullet Punch", type: "Steel", category: "Physical", power: 40 },
+  };
+  const pool = { moves, pokemon: [] };
+  const all = (ids) => ({ moves: ids.map((id) => ({ id, value: 95 })) });
+  assert.deepEqual(coverageFor({ types: ["Fire", "Dark"], moves: [] }, pool, all(["fakeout", "flareblitz", "nuzzle", "nightshade"])),
+    [{ types: ["Fire"] }]);
+  assert.deepEqual(coverageFor({ types: ["Bug"], moves: [] }, pool, all(["populationbomb", "lowkick", "bulletpunch"])),
+    [{ types: ["Normal", "Fighting"] }]);
+  // Same-type moves are never filtered for power.
+  assert.deepEqual(coverageFor({ types: ["Steel"], moves: [] }, pool, all(["bulletpunch"])), [{ types: ["Steel"] }]);
 });

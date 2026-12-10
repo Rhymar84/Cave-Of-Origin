@@ -2,15 +2,16 @@ import React, { useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Search, Check } from "lucide-react";
 import { filterMoves, TAGS } from "./engine.mjs";
 import { Empty, Modal, TypeBadge } from "./common.jsx";
-export function Moves({
+// Search, filter and sort a Pokémon's learnset. Used by the move picker modal
+// and by the Moves tab of the Pokémon details card.
+export function MoveBrowser({
   pokemon,
   pool,
   types,
-  onClose,
   onSelect,
   selectedMoves = [],
   slot = -1,
-  onSlotChange,
+  autoFocus = true,
 }) {
   const search = useRef();
   const [filters, setFilters] = useState({
@@ -58,31 +59,13 @@ export function Moves({
     Priority: "Moves with a positive priority bracket.",
   };
   return (
-    <Modal
-      title={`${pokemon.name} · ${onSelect ? `choose move ${slot + 1}` : "learnset"}`}
-      subtitle={`${pokemon.moves.length} moves available in the selected format`}
-      onClose={onClose}
-      wide
-    >
-      {onSelect && (
-        <section className="equipped-moves" aria-label="Equipped moves">
-          <p className="help">Choose a slot to replace · selections advance to the next slot.</p>
-          <div className="equipped-move-slots">
-            {Array.from({ length: 4 }, (_, i) => (
-              <button key={i} className={`button ${slot === i ? "primary" : ""}`}
-                aria-pressed={slot === i} onClick={() => onSlotChange(i)}>
-                <span>{i + 1}.</span> {pool.moves[selectedMoves[i]]?.name || "Empty slot"}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+    <>
       <div className="move-controls">
         <div className="search-input">
           <Search size={17} />
           <input
             ref={search}
-            autoFocus
+            autoFocus={autoFocus}
             aria-label="Search moves"
             placeholder="Search moves…"
             value={filters.query}
@@ -219,6 +202,48 @@ export function Moves({
           </Empty>
         )}
       </div>
+    </>
+  );
+}
+export function Moves({
+  pokemon,
+  pool,
+  types,
+  onClose,
+  onSelect,
+  selectedMoves = [],
+  slot = -1,
+  onSlotChange,
+}) {
+  const select = (id) => onSelect?.(id);
+  return (
+    <Modal
+      title={`${pokemon.name} · ${onSelect ? `choose move ${slot + 1}` : "learnset"}`}
+      subtitle={`${pokemon.moves.length} moves available in the selected format`}
+      onClose={onClose}
+      wide
+    >
+      {onSelect && (
+        <section className="equipped-moves" aria-label="Equipped moves">
+          <p className="help">Choose a slot to replace · selections advance to the next slot.</p>
+          <div className="equipped-move-slots">
+            {Array.from({ length: 4 }, (_, i) => (
+              <button key={i} className={`button ${slot === i ? "primary" : ""}`}
+                aria-pressed={slot === i} onClick={() => onSlotChange(i)}>
+                <span>{i + 1}.</span> {pool.moves[selectedMoves[i]]?.name || "Empty slot"}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <MoveBrowser
+        pokemon={pokemon}
+        pool={pool}
+        types={types}
+        onSelect={onSelect}
+        selectedMoves={selectedMoves}
+        slot={slot}
+      />
       {onSelect && (
         <div className="modal-footer">
           <button className="button" onClick={() => select("")}>

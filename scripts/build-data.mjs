@@ -146,6 +146,9 @@ for (const pool of pools) {
           type: m.type,
           category: m.category,
           power: m.basePower,
+          // Max hits for multi-hit moves; fixed damage ignores type matchups.
+          ...(m.multihit ? { hits: Math.max(...[m.multihit].flat()) } : {}),
+          ...(m.category !== "Status" && (m.damage || m.damageCallback) ? { fixedDamage: true } : {}),
           accuracy: m.accuracy,
           pp: m.pp,
           priority: m.priority,

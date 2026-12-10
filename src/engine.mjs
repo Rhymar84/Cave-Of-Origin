@@ -377,42 +377,84 @@ export function overallUsageFor(pokemon, usage = {}) {
   return null;
 }
 
+// Move usage thresholds for threat coverage. A damaging move sharing a type with
+// its user counts at >= 25% usage; an off-type move counts at >= 70%. Off-type
+// moves at 50-70% are common but not standard, so each gets its own threat entry.
+export const COVERAGE_STAB = 25;
+export const COVERAGE_OFF_TYPE = 70;
+export const COVERAGE_VARIANT = 50;
+// Off-type moves weaker than this (power x max hits) are run for their side
+// effect (Fake Out, Feint, Nuzzle), not their damage, so they add no coverage.
+// Multi-hit moves such as Population Bomb count their full power.
+export const COVERAGE_MIN_POWER = 50;
+
+// Attacking types a Pokémon threatens. With move usage data the coverage comes
+// from what it actually runs: a base set plus one variant per optional off-type
+// move. Without data it falls back to every STAB type it can learn a move for.
+export function coverageFor(p, pool, usageEntry) {
+  const damaging = (id) => {
+    const m = pool.moves[id];
+    return m && m.category !== "Status" && !m.fixedDamage ? m : null;
+  };
+  // Power 0 means variable power (Low Kick, Heavy Slam), which is kept.
+  const weak = (m) => m.power > 0 && m.power * (m.hits || 1) < COVERAGE_MIN_POWER;
+  if (!usageEntry?.moves?.length)
+    return [{ types: p.types.filter((t) => p.moves.some((id) => damaging(id)?.type === t)) }];
+  const base = new Set(), variants = [];
+  for (const { id, name, value } of usageEntry.moves) {
+    const move = damaging(id);
+    if (!move || (!p.types.includes(move.type) && weak(move))) continue;
+    if (p.types.includes(move.type) ? value >= COVERAGE_STAB : value >= COVERAGE_OFF_TYPE)
+      base.add(move.type);
+    else if (!p.types.includes(move.type) && value >= COVERAGE_VARIANT)
+      variants.push({ move: move.name || name, type: move.type });
+  }
+  return [
+    { types: [...base] },
+    ...variants
+      .filter((v) => !base.has(v.type))
+      .map((v) => ({ types: [...base, v.type], variant: v.move })),
+  ];
+}
+
 export function threatsFor(team, pool, usage = {}) {
   const members = team.members
     .map((s) => ({ set: s, p: pool.pokemon.find((p) => p.id === s.species) }))
     .filter((m) => m.p);
   if (!members.length) return [];
   return pool.pokemon
-    .map((p) => {
-      const attacking = p.types.filter((t) =>
-        p.moves.some(
-          (id) =>
-            pool.moves[id]?.type === t && pool.moves[id]?.category !== "Status",
-        ),
-      );
-      const hits = members.map((m) =>
-        Math.max(
-          0,
-          ...attacking.map((t) =>
-            effectiveness(t, m.p, pool.chart, m.set.ability, m.set.item),
+    .flatMap((p) => {
+      const entry = overallUsageFor(p, usage);
+      const sets = coverageFor(p, pool, entry).map((c) => {
+        const hits = members.map((m) =>
+          Math.max(
+            0,
+            ...c.types.map((t) =>
+              effectiveness(t, m.p, pool.chart, m.set.ability, m.set.item),
+            ),
           ),
-        ),
-      );
-      const weak = hits.filter((x) => x > 1).length;
-      return {
-        p,
-        weak,
-        usage: overallUsageFor(p, usage),
-        targets: members.filter((m, i) => hits[i] > 1).map((m) => m.p.name),
-      };
+        );
+        return {
+          p,
+          variant: c.variant || null,
+          coverage: c.types,
+          weak: hits.filter((x) => x > 1).length,
+          usage: entry,
+          targets: members.filter((m, i) => hits[i] > 1).map((m) => m.p.name),
+        };
+      });
+      // A variant is only worth listing when its extra move hits someone new.
+      const baseWeak = sets[0].weak;
+      return sets.filter((t, i) => i === 0 || t.weak > baseWeak);
     })
     .filter((t) => t.weak)
     .sort((a, b) => b.weak - a.weak ||
       (a.usage?.rank ?? Infinity) - (b.usage?.rank ?? Infinity) ||
-      a.p.name.localeCompare(b.p.name))
+      a.p.name.localeCompare(b.p.name) ||
+      (a.variant || "").localeCompare(b.variant || ""))
     .filter(
       (t, i, all) =>
-        all.findIndex((x) => x.p.baseSpecies === t.p.baseSpecies) === i,
+        all.findIndex((x) => x.p.baseSpecies === t.p.baseSpecies && x.variant === t.variant) === i,
     )
     .slice(0, 10);
 }

@@ -41,7 +41,14 @@ export async function loadOverallUsage(format) {
       throw new Error("The provider returned a mismatched usage snapshot.");
     const pokemon = Object.fromEntries(Object.entries(snapshot.pokemon || {})
       .filter(([, entry]) => Number.isInteger(entry.position) && entry.position > 0)
-      .map(([name, entry]) => [toID(name), { rank: entry.position, name }]));
+      .map(([name, entry]) => [toID(name), {
+        rank: entry.position,
+        name,
+        // Top moves with usage percentages; threat coverage reads these.
+        moves: (entry.move || [])
+          .filter(([move, value]) => move && Number.isFinite(value))
+          .map(([move, value]) => ({ id: toID(move), name: move, value })),
+      }]));
     if (!Object.keys(pokemon).length) throw new Error("The provider returned no overall usage rankings.");
     const result = {
       pokemon,

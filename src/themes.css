@@ -3,7 +3,7 @@
    with Kyogre's red reserved for warnings and destructive actions. */
 :root[data-theme="kyogre"] {
   color-scheme: light;
-  --ui-canvas: #f0f6fd;
+  --ui-canvas: #dfebf8;
   --ui-surface: #ffffff;
   --ui-raised: #f5f9fe;
   --ui-elevated: #e2eefb;
@@ -29,7 +29,7 @@
 }
 :root[data-theme="daylight"] {
   color-scheme: light;
-  --ui-canvas: #eef2f7;
+  --ui-canvas: #e0e7f0;
   --ui-surface: #ffffff;
   --ui-raised: #f5f7fb;
   --ui-elevated: #e4eaf3;
@@ -104,7 +104,26 @@
 }
 :root[data-theme="daylight"] .type-badge,
 :root[data-theme="kyogre"] .type-badge {
-  color: color-mix(in srgb, var(--type) 45%, #172640);
+  /* Pastel type colours wash out on white: deepen the label and give the
+     chip a stronger tint and border than the dark-theme defaults. */
+  color: color-mix(in srgb, var(--type) 58%, #0f1d33);
+  background: color-mix(in srgb, var(--type) 24%, #ffffff);
+  border-color: color-mix(in srgb, var(--type) 55%, #ffffff);
+  font-weight: 650;
+}
+/* Light themes: keep the matchup table's neutral cells near-white so they read
+   as part of the panel, not as the blue page background showing through. */
+:root[data-theme="daylight"] .matchup-table td:first-child,
+:root[data-theme="kyogre"] .matchup-table td:first-child {
+  background: var(--ui-raised);
+}
+:root[data-theme="daylight"] .neutral-cell,
+:root[data-theme="kyogre"] .neutral-cell {
+  background: var(--ui-surface);
+}
+:root[data-theme="daylight"] .type-option.selected .type-badge,
+:root[data-theme="kyogre"] .type-option.selected .type-badge {
+  background: color-mix(in srgb, var(--type) 42%, #ffffff);
 }
 
 /* Header and brand: shared by every page of the site. */
